@@ -128,11 +128,11 @@ public class DataSeederService implements CommandLineRunner {
 
     public void seedDefaultRooms() {
         List<Room> defaultRooms = List.of(
-            new Room("Room 101", 5, 6, 30),
-            new Room("Room 102", 5, 6, 30),
-            new Room("Room 103", 5, 6, 30),
-            new Room("Room 201", 5, 6, 30),
-            new Room("Room 202", 5, 6, 30)
+            new Room("Room 101", 10, 3, 30),
+            new Room("Room 102", 10, 3, 30),
+            new Room("Room 103", 10, 3, 30),
+            new Room("Room 201", 10, 3, 30),
+            new Room("Room 202", 10, 3, 30)
         );
 
         for (Room r : defaultRooms) {

@@ -863,3 +863,125 @@ body {
   from { transform: scale(1); box-shadow: 0 0 10px rgba(245, 158, 11, 0.4); }
   to { transform: scale(1.02); box-shadow: 0 0 24px rgba(245, 158, 11, 0.8); }
 }
+
+/* Walkthrough Tour Button in Header */
+.walkthrough-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.15), rgba(79, 70, 229, 0.2));
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  color: #38bdf8;
+  border-radius: 9999px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.18);
+}
+
+.walkthrough-btn:hover {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.3), rgba(79, 70, 229, 0.35));
+  border-color: #38bdf8;
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 0 20px rgba(56, 189, 248, 0.35);
+}
+
+/* Driver.js Dark Theme Customization */
+.driver-popover {
+  background: #0f172a !important;
+  color: #f8fafc !important;
+  border: 1px solid #334155 !important;
+  border-radius: 12px !important;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.7), 0 0 24px rgba(56, 189, 248, 0.25) !important;
+  padding: 18px !important;
+  font-family: var(--font-sans) !important;
+  max-width: 380px !important;
+}
+
+.driver-popover-title {
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  color: #38bdf8 !important;
+  margin-bottom: 8px !important;
+}
+
+.driver-popover-description {
+  font-size: 13px !important;
+  line-height: 1.6 !important;
+  color: #cbd5e1 !important;
+  margin-bottom: 16px !important;
+}
+
+.driver-popover-description b {
+  color: #f1f5f9 !important;
+}
+
+.driver-popover-footer {
+  margin-top: 14px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+}
+
+.driver-popover-progress-text {
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  color: #94a3b8 !important;
+  font-family: var(--font-mono) !important;
+}
+
+.driver-popover-btn {
+  background: #1e293b !important;
+  color: #e2e8f0 !important;
+  border: 1px solid #475569 !important;
+  border-radius: 6px !important;
+  padding: 6px 14px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  text-shadow: none !important;
+  cursor: pointer !important;
+  transition: all 0.2s !important;
+}
+
+.driver-popover-btn:hover {
+  background: #334155 !important;
+  color: #fff !important;
+}
+
+.driver-popover-next-btn {
+  background: linear-gradient(135deg, #0284c7, #4f46e5) !important;
+  border-color: #38bdf8 !important;
+  color: #ffffff !important;
+}
+
+.driver-popover-next-btn:hover {
+  background: linear-gradient(135deg, #0369a1, #4338ca) !important;
+}
+
+.driver-popover-close-btn {
+  color: #94a3b8 !important;
+}
+
+.driver-popover-close-btn:hover {
+  color: #f1f5f9 !important;
+}
+
+.driver-popover-arrow-side-top.driver-popover-arrow {
+  border-top-color: #0f172a !important;
+}
+
+.driver-popover-arrow-side-bottom.driver-popover-arrow {
+  border-bottom-color: #0f172a !important;
+}
+
+.driver-popover-arrow-side-left.driver-popover-arrow {
+  border-left-color: #0f172a !important;
+}
+
+.driver-popover-arrow-side-right.driver-popover-arrow {
+  border-right-color: #0f172a !important;
+}
+

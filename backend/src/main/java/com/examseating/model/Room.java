@@ -16,8 +16,8 @@ public class Room {
     @Indexed(unique = true)
     private String roomName;
 
-    private int rows = 5;
-    private int cols = 6;
+    private int rows = 10;
+    private int cols = 3;
     private int capacity = 30;
 
     public Room() {}
@@ -25,15 +25,15 @@ public class Room {
     public Room(String roomName, int capacity) {
         this.roomName = roomName;
         this.capacity = capacity;
-        this.rows = 5;
-        this.cols = Math.max(1, (int) Math.ceil((double) capacity / 5));
+        this.rows = 10;
+        this.cols = Math.max(1, (int) Math.ceil((double) capacity / 10));
     }
 
     public Room(String roomName, int rows, int cols, int capacity) {
         this.roomName = roomName;
-        this.rows = rows;
-        this.cols = cols;
-        this.capacity = capacity > 0 ? capacity : rows * cols;
+        this.rows = rows > 0 ? rows : 10;
+        this.cols = cols > 0 ? cols : 3;
+        this.capacity = capacity > 0 ? capacity : this.rows * this.cols;
     }
 
     public String getId() {

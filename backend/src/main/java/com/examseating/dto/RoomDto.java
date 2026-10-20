@@ -6,8 +6,8 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 public class RoomDto {
 
     private String roomName;
-    private int rows = 5;
-    private int cols = 6;
+    private int rows = 10;
+    private int cols = 3;
     private int capacity = 30;
 
     public RoomDto() {}
@@ -15,13 +15,13 @@ public class RoomDto {
     public RoomDto(String roomName, int capacity) {
         this.roomName = roomName;
         this.capacity = capacity;
-        this.rows = 5;
-        this.cols = Math.max(1, (int) Math.ceil((double) capacity / 5));
+        this.rows = 10;
+        this.cols = Math.max(1, (int) Math.ceil((double) capacity / 10));
     }
 
     public RoomDto(String roomName, int rows, int cols, int capacity) {
         this.roomName = roomName;
-        this.rows = rows > 0 ? rows : 5;
+        this.rows = rows > 0 ? rows : 10;
         this.cols = cols > 0 ? cols : Math.max(1, (int) Math.ceil((double) capacity / this.rows));
         this.capacity = capacity > 0 ? capacity : this.rows * this.cols;
     }

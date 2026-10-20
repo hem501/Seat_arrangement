@@ -32,8 +32,8 @@ public class RoomController {
         }
 
         String name = room.getRoomName().trim();
-        int rows = room.getRows() > 0 ? room.getRows() : 5;
-        int cols = room.getCols() > 0 ? room.getCols() : 6;
+        int rows = room.getRows() > 0 ? room.getRows() : 10;
+        int cols = room.getCols() > 0 ? room.getCols() : 3;
         int cap = room.getCapacity() > 0 ? room.getCapacity() : rows * cols;
 
         Optional<Room> existing = roomRepository.findByRoomName(name);

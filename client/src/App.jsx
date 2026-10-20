@@ -18,11 +18,11 @@ export default function App() {
   ]);
 
   const [rooms, setRooms] = useState([
-    { roomName: 'Room 101', rows: 5, cols: 6, capacity: 30 },
-    { roomName: 'Room 102', rows: 5, cols: 6, capacity: 30 },
-    { roomName: 'Room 103', rows: 5, cols: 6, capacity: 30 },
-    { roomName: 'Room 201', rows: 5, cols: 6, capacity: 30 },
-    { roomName: 'Room 202', rows: 5, cols: 6, capacity: 30 },
+    { roomName: 'Room 101', rows: 10, cols: 3, capacity: 30 },
+    { roomName: 'Room 102', rows: 10, cols: 3, capacity: 30 },
+    { roomName: 'Room 103', rows: 10, cols: 3, capacity: 30 },
+    { roomName: 'Room 201', rows: 10, cols: 3, capacity: 30 },
+    { roomName: 'Room 202', rows: 10, cols: 3, capacity: 30 },
   ]);
 
   const [dbStatus, setDbStatus] = useState(null);

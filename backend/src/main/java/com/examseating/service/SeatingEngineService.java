@@ -118,7 +118,7 @@ public class SeatingEngineService {
         int totalBenches = seating.size();
 
         for (RoomDto room : rooms) {
-            int rows = room.getRows() > 0 ? room.getRows() : 5;
+            int rows = room.getRows() > 0 ? room.getRows() : 10;
             int cols = room.getCols();
             if (cols <= 0) {
                 int cap = room.getCapacity() > 0 ? room.getCapacity() : 30;
@@ -317,8 +317,8 @@ public class SeatingEngineService {
 
             Map<String, Object> rs = new LinkedHashMap<>();
             rs.put("roomName", r.getRoomName());
-            rs.put("rows", grid != null ? grid.getRows() : 5);
-            rs.put("cols", grid != null ? grid.getCols() : 6);
+            rs.put("rows", grid != null ? grid.getRows() : 10);
+            rs.put("cols", grid != null ? grid.getCols() : 3);
             rs.put("benchCapacity", roomCap);
             rs.put("seatCapacity", roomCap * 2);
             rs.put("occupiedBenches", occupiedBenches);

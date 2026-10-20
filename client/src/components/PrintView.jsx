@@ -74,7 +74,7 @@ export default function PrintView({ allocations, roomGrids, examType, summary })
         {roomsToDisplay.map((roomName) => {
           const benches = allocations[roomName] || [];
           const gridData = roomGrids ? roomGrids[roomName] : null;
-          const rowsCount = gridData?.rows || 4;
+          const rowsCount = gridData?.rows || 10;
           const colsCount = gridData?.cols || 3;
           const gridMatrix = gridData?.grid || null;
 

@@ -43,7 +43,7 @@ export default function PlanGenerator({
 
   const handleAddRoom = () => {
     const nextNum = 101 + rooms.length;
-    setRooms([...rooms, { roomName: `Room ${nextNum}`, rows: 5, cols: 6, capacity: 30 }]);
+    setRooms([...rooms, { roomName: `Room ${nextNum}`, rows: 10, cols: 3, capacity: 30 }]);
   };
 
   const handleRemoveRoom = (index) => {
@@ -60,7 +60,7 @@ export default function PlanGenerator({
       room.capacity = room.rows * (room.cols || 3);
     } else if (field === 'cols') {
       room.cols = Math.max(1, Number(value) || 1);
-      room.capacity = (room.rows || 4) * room.cols;
+      room.capacity = (room.rows || 10) * room.cols;
     } else {
       room[field] = value;
     }
@@ -80,7 +80,7 @@ export default function PlanGenerator({
   };
 
   const totalBenches = rooms.reduce(
-    (sum, r) => sum + (Number(r.rows || 4) * Number(r.cols || 3)),
+    (sum, r) => sum + (Number(r.rows || 10) * Number(r.cols || 3)),
     0
   );
   const totalSeats = totalBenches * 2;
