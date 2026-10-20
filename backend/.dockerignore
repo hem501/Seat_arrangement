@@ -1,0 +1,12 @@
+target/
+*.class
+.git
+.gitignore
+.idea
+*.iml
+.vscode
+.mvn
+mvnw
+mvnw.cmd
+Thumbs.db
+.DS_Store

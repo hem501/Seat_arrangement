@@ -1,5 +1,5 @@
 import React from 'react';
-import { Plus, Trash2, Sparkles, Building2, Layers, Grid, AlertCircle } from 'lucide-react';
+import { Plus, Trash2, Sparkles, Building2, Layers, BookOpen, AlertCircle, Settings, CheckCircle2 } from 'lucide-react';
 
 export default function PlanGenerator({
   examType,
@@ -9,10 +9,6 @@ export default function PlanGenerator({
   rooms,
   setRooms,
   departments,
-  autoFillOtherBranch = true,
-  setAutoFillOtherBranch,
-  fillerBranch = 'AUTO',
-  setFillerBranch,
   onGenerate,
   loading,
   error,
@@ -25,7 +21,7 @@ export default function PlanGenerator({
       {
         department: nextDept,
         division: 'A',
-        subject: groups.length === 0 ? 'DBMS' : groups.length === 1 ? 'WT' : 'ML',
+        subject: groups.length === 0 ? 'DBMS' : groups.length === 1 ? 'WT' : groups.length === 2 ? 'ML' : 'CNS',
       },
     ]);
   };
@@ -86,300 +82,215 @@ export default function PlanGenerator({
   const totalSeats = totalBenches * 2;
 
   return (
-    <div className="glass-card">
+    <div className="glass-card plan-generator-card">
+      {/* Card Header */}
       <div className="card-title-row">
         <div className="card-title">
-          <Layers size={18} color="#4f46e5" />
-          <span>Exam Configuration</span>
+          <Settings size={20} color="#38bdf8" />
+          <span>Session Parameters</span>
         </div>
+        <span className="badge-official">Official Config</span>
       </div>
 
       {error && (
-        <div
-          style={{
-            background: 'rgba(239, 68, 68, 0.1)',
-            border: '1px solid rgba(239, 68, 68, 0.3)',
-            borderRadius: '6px',
-            padding: '10px 12px',
-            marginBottom: '14px',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            color: '#f87171',
-            fontSize: '13px',
-          }}
-        >
+        <div className="alert-box error">
           <AlertCircle size={16} />
           <span>{error}</span>
         </div>
       )}
 
-      {/* Exam Type */}
+      {/* 1. Exam Name / Title */}
       <div className="form-group">
-        <label className="form-label">Exam Type / Examination</label>
-        <select
-          className="form-select"
+        <label className="form-label">
+          <BookOpen size={14} color="#94a3b8" />
+          <span>Examination Header Title</span>
+        </label>
+        <input
+          type="text"
+          className="form-input"
           value={examType}
           onChange={(e) => setExamType(e.target.value)}
-        >
-          <option value="IA-1 (Internal Assessment 1)">IA-1 (Internal Assessment 1)</option>
-          <option value="IA-2 (Internal Assessment 2)">IA-2 (Internal Assessment 2)</option>
-          <option value="Semester End Examination (Final)">Semester End Examination (Final)</option>
-          <option value="Remedial / Re-Exam">Remedial / Re-Exam</option>
-        </select>
+          placeholder="e.g. End Semester Examination - May 2027"
+        />
       </div>
 
-      {/* Space Saver / Auto-Fill Option */}
-      <div
-        style={{
-          background: '#0d1322',
-          border: '1px solid #1f293d',
-          borderRadius: '8px',
-          padding: '12px',
-          marginBottom: '16px',
-        }}
-      >
-        <label
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            fontSize: '13px',
-            fontWeight: 600,
-            color: '#e2e8f0',
-            cursor: 'pointer',
-          }}
-        >
-          <input
-            type="checkbox"
-            checked={autoFillOtherBranch}
-            onChange={(e) => setAutoFillOtherBranch && setAutoFillOtherBranch(e.target.checked)}
-            style={{ width: '16px', height: '16px', accentColor: '#4f46e5' }}
-          />
-          <span>Occupy Empty Column Spaces with Other Branch</span>
-        </label>
-        <p style={{ fontSize: '11px', color: '#94a3b8', marginTop: '4px', marginLeft: '24px' }}>
-          When IT roll numbers finish before CE, automatically fills empty seats with students from another branch (e.g. AI / ECS) to save hall space.
-        </p>
-
-        {autoFillOtherBranch && (
-          <div style={{ marginTop: '10px', marginLeft: '24px' }}>
-            <label className="form-label" style={{ fontSize: '11px' }}>
-              Filler Branch
-            </label>
-            <select
-              className="form-select"
-              style={{ padding: '5px 8px', fontSize: '12px' }}
-              value={fillerBranch}
-              onChange={(e) => setFillerBranch && setFillerBranch(e.target.value)}
-            >
-              <option value="AUTO">Auto (Next Available from MongoDB: AI / ECS)</option>
-              <option value="AI">AI (Artificial Intelligence - ML)</option>
-              <option value="ECS">ECS (Electronics &amp; CS)</option>
-            </select>
-          </div>
-        )}
-      </div>
-
-      {/* Groups Section */}
-      <div style={{ marginTop: '20px', marginBottom: '18px' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-          <label className="form-label" style={{ margin: 0 }}>
-            Exam Groups ({groups.length})
+      {/* 2. Participating Branch Groups */}
+      <div className="section-divider">
+        <div className="section-header-row">
+          <label className="form-label" style={{ marginBottom: 0 }}>
+            <Layers size={14} color="#94a3b8" />
+            <span>Participating Exam Groups (Interleaved)</span>
           </label>
-          <button
-            type="button"
-            onClick={handleAddGroup}
-            className="btn btn-sm btn-secondary"
-            style={{ fontSize: '11px', padding: '4px 8px' }}
-          >
-            <Plus size={13} /> Add Group
+          <button type="button" onClick={handleAddGroup} className="btn btn-sm btn-secondary">
+            <Plus size={13} /> Add Branch
           </button>
         </div>
 
-        {groups.map((group, idx) => {
-          const count = getDeptCount(group.department, group.division);
-          return (
-            <div key={idx} className="sub-card">
-              <div className="sub-card-header">
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span className="sub-card-badge">Group {idx + 1}</span>
+        <div className="groups-list">
+          {groups.map((group, idx) => {
+            const count = getDeptCount(group.department, group.division);
+            const isLeft = idx % 2 === 0;
+
+            return (
+              <div key={idx} className={`group-row-item ${isLeft ? 'seat-left' : 'seat-right'}`}>
+                <div className="group-seat-indicator">
+                  <span className={`seat-badge ${isLeft ? 'seat-1' : 'seat-2'}`}>
+                    {isLeft ? 'Seat 1 (Left)' : 'Seat 2 (Right)'}
+                  </span>
                   {count !== null && (
-                    <span style={{ fontSize: '11px', color: '#10b981', fontWeight: 600 }}>
-                      &bull; {count} in DB
+                    <span className="count-pill">
+                      {count} Candidates in DB
                     </span>
                   )}
                 </div>
-                {groups.length > 1 && (
-                  <button
-                    type="button"
-                    onClick={() => handleRemoveGroup(idx)}
-                    className="delete-btn"
-                    title="Remove Group"
-                  >
-                    <Trash2 size={14} />
-                  </button>
-                )}
-              </div>
 
-              <div className="inputs-row" style={{ marginBottom: '8px' }}>
-                <div>
-                  <label className="form-label" style={{ fontSize: '11px' }}>Dept</label>
-                  <select
-                    className="form-select"
-                    style={{ padding: '6px 10px', fontSize: '13px' }}
-                    value={group.department}
-                    onChange={(e) => handleUpdateGroup(idx, 'department', e.target.value)}
-                  >
-                    <option value="CO">CO (Computer / CE)</option>
-                    <option value="IT">IT (Info Tech)</option>
-                    <option value="AI">AI (Artificial Intel)</option>
-                    <option value="ECS">ECS (Elec & CS)</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="form-label" style={{ fontSize: '11px' }}>Division</label>
-                  <input
-                    type="text"
-                    className="form-input"
-                    style={{ padding: '6px 10px', fontSize: '13px' }}
-                    value={group.division}
-                    onChange={(e) => handleUpdateGroup(idx, 'division', e.target.value)}
-                  />
-                </div>
-              </div>
+                <div className="group-fields-grid">
+                  <div>
+                    <label className="field-label">Branch / Dept</label>
+                    <select
+                      className="form-select"
+                      value={group.department}
+                      onChange={(e) => handleUpdateGroup(idx, 'department', e.target.value)}
+                    >
+                      <option value="CO">CO (Computer Engg)</option>
+                      <option value="IT">IT (Information Tech)</option>
+                      <option value="AI">AI (Artificial Intelligence)</option>
+                      <option value="ECS">ECS (Electronics & CS)</option>
+                    </select>
+                  </div>
 
-              <div>
-                <label className="form-label" style={{ fontSize: '11px' }}>Subject Name</label>
-                <input
-                  type="text"
-                  className="form-input"
-                  style={{ padding: '6px 10px', fontSize: '13px' }}
-                  placeholder="e.g. DBMS, WT, ML..."
-                  value={group.subject}
-                  onChange={(e) => handleUpdateGroup(idx, 'subject', e.target.value)}
-                />
+                  <div>
+                    <label className="field-label">Div</label>
+                    <select
+                      className="form-select"
+                      value={group.division}
+                      onChange={(e) => handleUpdateGroup(idx, 'division', e.target.value)}
+                    >
+                      <option value="A">Div A</option>
+                      <option value="B">Div B</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="field-label">Subject Code / Name</label>
+                    <input
+                      type="text"
+                      className="form-input"
+                      placeholder="e.g. DBMS / WT"
+                      value={group.subject}
+                      onChange={(e) => handleUpdateGroup(idx, 'subject', e.target.value)}
+                    />
+                  </div>
+
+                  {groups.length > 1 && (
+                    <div style={{ display: 'flex', alignItems: 'flex-end' }}>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveGroup(idx)}
+                        className="delete-btn"
+                        title="Remove Branch"
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </div>
+                  )}
+                </div>
               </div>
-            </div>
-          );
-        })}
+            );
+          })}
+        </div>
       </div>
 
-      {/* Rooms Section (with Rows & Columns configuration for Serpentine Grid) */}
-      <div style={{ marginTop: '20px', marginBottom: '22px' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+      {/* 3. Examination Halls & Capacity */}
+      <div className="section-divider">
+        <div className="section-header-row">
           <div>
-            <label className="form-label" style={{ margin: 0 }}>
-              Classrooms & Grid Sizes ({rooms.length})
+            <label className="form-label" style={{ marginBottom: 0 }}>
+              <Building2 size={14} color="#94a3b8" />
+              <span>Assigned Examination Halls</span>
             </label>
-            <span style={{ fontSize: '11px', color: '#94a3b8' }}>
-              Capacity: {totalBenches} Benches ({totalSeats} Seats)
+            <span className="hall-summary-meta">
+              Total Block: {totalBenches} Benches ({totalSeats} Seats Capacity)
             </span>
           </div>
-          <button
-            type="button"
-            onClick={handleAddRoom}
-            className="btn btn-sm btn-secondary"
-            style={{ fontSize: '11px', padding: '4px 8px' }}
-          >
-            <Plus size={13} /> Add Room
+          <button type="button" onClick={handleAddRoom} className="btn btn-sm btn-secondary">
+            <Plus size={13} /> Add Hall
           </button>
         </div>
 
-        {rooms.map((room, idx) => {
-          const r = room.rows || 4;
-          const c = room.cols || 3;
-          const cap = r * c;
+        <div className="rooms-list">
+          {rooms.map((room, idx) => {
+            const r = room.rows || 10;
+            const c = room.cols || 3;
+            const cap = r * c;
 
-          return (
-            <div
-              key={idx}
-              style={{
-                background: '#0d1322',
-                border: '1px solid #1f293d',
-                borderRadius: '8px',
-                padding: '10px 12px',
-                marginBottom: '10px',
-              }}
-            >
-              <div style={{ display: 'flex', gap: '8px', marginBottom: '8px', alignItems: 'center' }}>
-                <input
-                  type="text"
-                  className="form-input"
-                  style={{ flex: 2, padding: '6px 10px', fontSize: '13px', fontWeight: 600 }}
-                  value={room.roomName}
-                  placeholder="Room Name"
-                  onChange={(e) => handleUpdateRoom(idx, 'roomName', e.target.value)}
-                />
-                <span
-                  style={{
-                    fontSize: '11px',
-                    color: '#38bdf8',
-                    fontFamily: 'monospace',
-                    fontWeight: 700,
-                    whiteSpace: 'nowrap',
-                  }}
-                >
-                  {cap} Benches
-                </span>
-                {rooms.length > 1 && (
-                  <button
-                    type="button"
-                    onClick={() => handleRemoveRoom(idx)}
-                    className="delete-btn"
-                    title="Remove Room"
-                  >
-                    <Trash2 size={15} />
-                  </button>
-                )}
-              </div>
-
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
-                <div>
-                  <label className="form-label" style={{ fontSize: '10px', margin: '0 0 2px 0' }}>
-                    Rows
-                  </label>
+            return (
+              <div key={idx} className="room-config-card">
+                <div className="room-card-header">
                   <input
-                    type="number"
-                    min="1"
-                    max="20"
-                    className="form-input"
-                    style={{ padding: '5px 8px', fontSize: '12px' }}
-                    value={r}
-                    onChange={(e) => handleUpdateRoom(idx, 'rows', e.target.value)}
+                    type="text"
+                    className="form-input room-name-input"
+                    value={room.roomName}
+                    onChange={(e) => handleUpdateRoom(idx, 'roomName', e.target.value)}
+                    placeholder="Room Name"
                   />
+                  <div className="room-cap-badge">
+                    <span>{cap} Benches ({cap * 2} Seats)</span>
+                  </div>
+                  {rooms.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveRoom(idx)}
+                      className="delete-btn-sm"
+                      title="Remove Hall"
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  )}
                 </div>
-                <div>
-                  <label className="form-label" style={{ fontSize: '10px', margin: '0 0 2px 0' }}>
-                    Columns
-                  </label>
-                  <input
-                    type="number"
-                    min="1"
-                    max="10"
-                    className="form-input"
-                    style={{ padding: '5px 8px', fontSize: '12px' }}
-                    value={c}
-                    onChange={(e) => handleUpdateRoom(idx, 'cols', e.target.value)}
-                  />
+
+                <div className="room-dim-row">
+                  <div className="dim-input-group">
+                    <span className="dim-label">Rows</span>
+                    <input
+                      type="number"
+                      min="1"
+                      max="20"
+                      className="form-input dim-input"
+                      value={r}
+                      onChange={(e) => handleUpdateRoom(idx, 'rows', e.target.value)}
+                    />
+                  </div>
+                  <span className="dim-times">&times;</span>
+                  <div className="dim-input-group">
+                    <span className="dim-label">Columns</span>
+                    <input
+                      type="number"
+                      min="1"
+                      max="10"
+                      className="form-input dim-input"
+                      value={c}
+                      onChange={(e) => handleUpdateRoom(idx, 'cols', e.target.value)}
+                    />
+                  </div>
+                  <span className="dim-caption">Default Standard: 10 &times; 3</span>
                 </div>
               </div>
-            </div>
-          );
-        })}
+            );
+          })}
+        </div>
       </div>
 
-      {/* Generate Action Button */}
+      {/* Primary Action Button */}
       <button
         id="tour-generate-btn"
         type="button"
         onClick={onGenerate}
         disabled={loading}
-        className="btn btn-primary"
-        style={{ width: '100%', padding: '12px 18px', fontSize: '15px' }}
+        className="btn btn-primary btn-generate-main"
       >
         <Sparkles size={18} />
-        {loading ? 'Interleaving Serpentine Grid...' : 'Generate Seating Plan'}
+        <span>{loading ? 'Computing Serpentine Allocations...' : 'Generate Seating Plan'}</span>
       </button>
     </div>
   );
