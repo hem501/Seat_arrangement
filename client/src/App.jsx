@@ -7,22 +7,23 @@ import PrintView from './components/PrintView';
 import StudentManager from './components/StudentManager';
 import { Armchair, Printer, Database } from 'lucide-react';
 import { startTour } from './tour';
+import { apiUrl } from './api';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('PLAN');
-  const [examType, setExamType] = useState('IA-1 (Internal Assessment 1)');
+  const [examType, setExamType] = useState('End Semester Examination - Academic Year 2026-27');
 
   const [groups, setGroups] = useState([
-    { department: 'CO', division: 'A', subject: 'DBMS' },
-    { department: 'IT', division: 'A', subject: 'WT' },
+    { department: 'CO', division: 'A', subject: 'DBMS - Database Management Systems' },
+    { department: 'IT', division: 'A', subject: 'WT - Web Technologies' },
   ]);
 
   const [rooms, setRooms] = useState([
-    { roomName: 'Room 101', rows: 10, cols: 3, capacity: 30 },
-    { roomName: 'Room 102', rows: 10, cols: 3, capacity: 30 },
-    { roomName: 'Room 103', rows: 10, cols: 3, capacity: 30 },
-    { roomName: 'Room 201', rows: 10, cols: 3, capacity: 30 },
-    { roomName: 'Room 202', rows: 10, cols: 3, capacity: 30 },
+    { roomName: 'Hall 101', rows: 10, cols: 3, capacity: 30 },
+    { roomName: 'Hall 102', rows: 10, cols: 3, capacity: 30 },
+    { roomName: 'Hall 103', rows: 10, cols: 3, capacity: 30 },
+    { roomName: 'Hall 201', rows: 10, cols: 3, capacity: 30 },
+    { roomName: 'Hall 202', rows: 10, cols: 3, capacity: 30 },
   ]);
 
   const [dbStatus, setDbStatus] = useState(null);
@@ -31,12 +32,12 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  // Fetch Health & Departments from MongoDB
+  // Fetch Health & Departments from MongoDB via apiUrl helper
   const fetchMetadata = async () => {
     try {
       const [hRes, dRes] = await Promise.all([
-        fetch('/api/health'),
-        fetch('/api/departments'),
+        fetch(apiUrl('/api/health')),
+        fetch(apiUrl('/api/departments')),
       ]);
       const [hData, dData] = await Promise.all([hRes.json(), dRes.json()]);
       setDbStatus(hData);
@@ -55,7 +56,7 @@ export default function App() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch('/api/seating/generate', {
+      const res = await fetch(apiUrl('/api/seating/generate'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -93,8 +94,12 @@ export default function App() {
 
   return (
     <div className="app-container">
-      {/* Top Header */}
-      <Header dbStatus={dbStatus} onStartTour={handleStartWalkthrough} />
+      {/* Top University Institutional Header */}
+      <Header
+        dbStatus={dbStatus}
+        onStartTour={handleStartWalkthrough}
+        onRefreshMeta={fetchMetadata}
+      />
 
       {/* Main Navigation Tabs */}
       <nav className="nav-tabs no-print" id="tour-nav-tabs">
@@ -113,7 +118,7 @@ export default function App() {
           onClick={() => setActiveTab('PRINT')}
         >
           <Printer size={17} />
-          <span>Official Print Layout ({Object.keys(result?.allocations || {}).length} Rooms)</span>
+          <span>Official Examination Documentation ({Object.keys(result?.allocations || {}).length} Halls)</span>
         </button>
 
         <button
@@ -122,11 +127,11 @@ export default function App() {
           onClick={() => setActiveTab('STUDENTS')}
         >
           <Database size={17} />
-          <span>Student Database ({dbStatus?.studentCount || 0} in MongoDB)</span>
+          <span>Candidate Database ({dbStatus?.studentCount || 290} in MongoDB)</span>
         </button>
       </nav>
 
-      {/* Real-time Analytics Bar */}
+      {/* Real-time Analytics Dashboard */}
       {activeTab === 'PLAN' && (
         <div id="tour-analytics-bar">
           <AnalyticsBar result={result} totalDbStudents={dbStatus?.studentCount} />

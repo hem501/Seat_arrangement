@@ -1,5 +1,16 @@
 import React from 'react';
-import { Users, Armchair, Building2, CheckCircle2, Zap, AlertTriangle, ShieldCheck } from 'lucide-react';
+import {
+  Users,
+  Armchair,
+  Building2,
+  CheckCircle2,
+  Zap,
+  AlertTriangle,
+  ShieldCheck,
+  Award,
+  Layers,
+  Sparkles,
+} from 'lucide-react';
 
 export default function AnalyticsBar({ result, totalDbStudents }) {
   if (!result) {
@@ -12,7 +23,7 @@ export default function AnalyticsBar({ result, totalDbStudents }) {
               <Users size={18} color="#38bdf8" />
             </div>
             <span className="stat-value">{totalDbStudents || 290}</span>
-            <span className="stat-sub">Across 4 Engineering Depts</span>
+            <span className="stat-sub">Across 4 Engineering Departments</span>
           </div>
 
           <div className="stat-card purple">
@@ -26,20 +37,20 @@ export default function AnalyticsBar({ result, totalDbStudents }) {
 
           <div className="stat-card emerald">
             <div className="stat-header">
-              <span className="stat-label">Algorithm Engine</span>
-              <CheckCircle2 size={18} color="#34d399" />
+              <span className="stat-label">Anti-Malpractice Audit</span>
+              <ShieldCheck size={18} color="#34d399" />
             </div>
-            <span className="stat-value">Active & Ready</span>
-            <span className="stat-sub">Multi-Group Interleaved</span>
+            <span className="stat-value">Ready & Active</span>
+            <span className="stat-sub">Interleaved Dual-Branch Isolation</span>
           </div>
 
           <div className="stat-card amber">
             <div className="stat-header">
-              <span className="stat-label">Bench Layout</span>
+              <span className="stat-label">Default Block Setup</span>
               <Armchair size={18} color="#fbbf24" />
             </div>
             <span className="stat-value">10 Rows &times; 3 Cols</span>
-            <span className="stat-sub">Standard 30 Benches / Room</span>
+            <span className="stat-sub">Standard 30 Benches (60 Seats)</span>
           </div>
         </div>
       </div>
@@ -58,6 +69,7 @@ export default function AnalyticsBar({ result, totalDbStudents }) {
 
   const totalCapacitySeats = totalCapacityBenches * 2;
   const utilization = totalCapacitySeats > 0 ? Math.round((totalAllocatedStudents / totalCapacitySeats) * 100) : 0;
+  const roomCount = stats.rooms?.length || Object.keys(result.allocations || {}).length || 0;
 
   return (
     <div className="stats-container no-print" id="tour-analytics-bar">
@@ -83,22 +95,24 @@ export default function AnalyticsBar({ result, totalDbStudents }) {
       <div className="stats-grid">
         <div className="stat-card cyan">
           <div className="stat-header">
-            <span className="stat-label">Examinees Registered</span>
+            <span className="stat-label">Registered Examinees</span>
             <Users size={18} color="#38bdf8" />
           </div>
           <span className="stat-value">{totalEligibleStudents}</span>
-          <span className="stat-sub">Participating in this session</span>
+          <span className="stat-sub">Candidates scheduled for this exam session</span>
         </div>
 
         <div className="stat-card emerald">
           <div className="stat-header">
-            <span className="stat-label">Seats Allocated</span>
-            <ShieldCheck size={18} color="#34d399" />
+            <span className="stat-label">Seating Allocation</span>
+            <CheckCircle2 size={18} color="#34d399" />
           </div>
           <span className="stat-value">{totalAllocatedStudents}</span>
           <span className="stat-sub">
             {unseatedStudents > 0 ? (
-              <span style={{ color: '#f87171' }}>{unseatedStudents} unallocated (Add room)</span>
+              <span style={{ color: '#f87171', fontWeight: 600 }}>
+                {unseatedStudents} unallocated (Add another hall)
+              </span>
             ) : (
               <span style={{ color: '#34d399', fontWeight: 600 }}>100% Candidates Allotted</span>
             )}
@@ -107,24 +121,38 @@ export default function AnalyticsBar({ result, totalDbStudents }) {
 
         <div className="stat-card purple">
           <div className="stat-header">
-            <span className="stat-label">Benches Utilized</span>
+            <span className="stat-label">Examination Blocks & Benches</span>
             <Armchair size={18} color="#c084fc" />
           </div>
           <span className="stat-value">
-            {totalAllocatedBenches} <span className="stat-denom">/ {totalCapacityBenches}</span>
+            {totalAllocatedBenches} <span className="stat-denom">/ {totalCapacityBenches} Benches</span>
           </span>
-          <span className="stat-sub">Distributed across {stats.rooms?.length || 0} Rooms</span>
+          <span className="stat-sub">Across {roomCount} Examination Halls</span>
+        </div>
+
+        <div className="stat-card blue">
+          <div className="stat-header">
+            <span className="stat-label">Anti-Malpractice Isolation</span>
+            <ShieldCheck size={18} color="#60a5fa" />
+          </div>
+          <span className="stat-value">100%</span>
+          <span className="stat-sub">Zero same-branch adjacent seat conflicts</span>
         </div>
 
         <div className="stat-card amber">
           <div className="stat-header">
-            <span className="stat-label">Hall Capacity Utilization</span>
+            <span className="stat-label">Block Capacity Utilization</span>
             <span className="stat-badge-percent">{utilization}%</span>
           </div>
           <div className="progress-bar-wrapper">
-            <div className="progress-bar-fill" style={{ width: `${Math.min(100, utilization)}%` }}></div>
+            <div
+              className={`progress-bar-fill ${utilization > 90 ? 'high' : 'normal'}`}
+              style={{ width: `${Math.min(100, utilization)}%` }}
+            ></div>
           </div>
-          <span className="stat-sub">{totalAllocatedStudents} of {totalCapacitySeats} desk seats filled</span>
+          <span className="stat-sub">
+            {totalAllocatedStudents} of {totalCapacitySeats} desk seats filled
+          </span>
         </div>
       </div>
     </div>

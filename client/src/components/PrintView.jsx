@@ -1,16 +1,27 @@
 import React, { useState } from 'react';
-import { Printer, FileText, Building2, ArrowDown, ArrowUp } from 'lucide-react';
+import {
+  Printer,
+  FileText,
+  Building2,
+  CheckCircle2,
+  Award,
+  Layers,
+  Tag,
+  ClipboardList,
+  Grid,
+} from 'lucide-react';
 
 export default function PrintView({ allocations, roomGrids, examType, summary }) {
   const [targetRoom, setTargetRoom] = useState('ALL');
+  const [printDocType, setPrintDocType] = useState('ROSTER'); // 'ROSTER' | 'DOOR_CHART' | 'DESK_SLIPS' | 'SUMMARY'
 
   if (!allocations || Object.keys(allocations).length === 0) {
     return (
-      <div className="glass-card" style={{ textAlign: 'center', padding: '40px 20px' }}>
-        <FileText size={48} color="#64748b" style={{ margin: '0 auto 12px' }} />
-        <h3 style={{ color: '#e2e8f0' }}>No Generated Plan Available for Printing</h3>
-        <p style={{ color: '#94a3b8', fontSize: '14px', marginTop: '6px' }}>
-          Please generate an exam seating plan in the "Seating Plan" tab first.
+      <div className="glass-card empty-state-box">
+        <FileText size={52} color="#64748b" style={{ margin: '0 auto 16px' }} />
+        <h3 className="empty-state-title">No Generated Plan Available for Printing</h3>
+        <p className="empty-state-desc">
+          Please generate an exam seating plan in the "Serpentine Seating Plan" tab first before printing.
         </p>
       </div>
     );
@@ -23,39 +34,61 @@ export default function PrintView({ allocations, roomGrids, examType, summary })
     window.print();
   };
 
+  const currentDate = new Date().toLocaleDateString('en-GB', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  });
+
   return (
     <div>
       {/* Print Controls Bar (Hidden during actual print) */}
-      <div
-        className="no-print glass-card"
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          flexWrap: 'wrap',
-          gap: '12px',
-          marginBottom: '24px',
-          padding: '16px 20px',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <FileText size={20} color="#10b981" />
+      <div className="no-print glass-card print-controls-card">
+        <div className="print-controls-title-group">
+          <FileText size={24} color="#10b981" />
           <div>
-            <h3 style={{ fontSize: '15px', color: '#fff' }}>Official College Seating Sheets (Print / PDF)</h3>
-            <p style={{ fontSize: '12px', color: '#94a3b8' }}>
-              Standard VPPCOE examination format featuring the 2D Serpentine Classroom Diagram & Attendance Tables.
+            <h3 className="print-controls-title">Official Examination Cell Documentation Center</h3>
+            <p className="print-controls-sub">
+              Standard University of Mumbai & VPPCOE examination documentation formats with authentic college headers.
             </p>
           </div>
         </div>
 
-        <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+        <div className="print-actions-group">
+          {/* Document Format Selector */}
+          <div className="doc-type-pills">
+            <button
+              type="button"
+              className={`doc-pill ${printDocType === 'ROSTER' ? 'active' : ''}`}
+              onClick={() => setPrintDocType('ROSTER')}
+            >
+              <ClipboardList size={14} />
+              <span>Attendance Roster</span>
+            </button>
+            <button
+              type="button"
+              className={`doc-pill ${printDocType === 'DOOR_CHART' ? 'active' : ''}`}
+              onClick={() => setPrintDocType('DOOR_CHART')}
+            >
+              <Grid size={14} />
+              <span>Door Seating Chart</span>
+            </button>
+            <button
+              type="button"
+              className={`doc-pill ${printDocType === 'DESK_SLIPS' ? 'active' : ''}`}
+              onClick={() => setPrintDocType('DESK_SLIPS')}
+            >
+              <Tag size={14} />
+              <span>Desk Slips / Stickers</span>
+            </button>
+          </div>
+
           <select
-            className="form-select"
-            style={{ width: 'auto', padding: '7px 12px', fontSize: '13px' }}
+            className="form-select print-room-select"
             value={targetRoom}
             onChange={(e) => setTargetRoom(e.target.value)}
           >
-            <option value="ALL">All Rooms ({roomNames.length} Pages)</option>
+            <option value="ALL">All Examination Halls ({roomNames.length} Blocks)</option>
             {roomNames.map((r) => (
               <option key={r} value={r}>
                 Only {r}
@@ -63,13 +96,14 @@ export default function PrintView({ allocations, roomGrids, examType, summary })
             ))}
           </select>
 
-          <button onClick={handlePrint} className="btn btn-success" style={{ padding: '8px 18px' }}>
-            <Printer size={16} /> Print / Save as PDF
+          <button onClick={handlePrint} className="btn btn-success print-action-btn">
+            <Printer size={16} />
+            <span>Print Official Document (PDF)</span>
           </button>
         </div>
       </div>
 
-      {/* Official Print Layout (Screen preview + Print Output) */}
+      {/* Official Print Layout (Screen Preview & Printable Paper Sheets) */}
       <div className="print-sheets-container">
         {roomsToDisplay.map((roomName) => {
           const benches = allocations[roomName] || [];
@@ -78,72 +112,121 @@ export default function PrintView({ allocations, roomGrids, examType, summary })
           const colsCount = gridData?.cols || 3;
           const gridMatrix = gridData?.grid || null;
 
+          const totalCandidates = benches.reduce(
+            (sum, b) => sum + (b.student1 ? 1 : 0) + (b.student2 ? 1 : 0),
+            0
+          );
+
           return (
-            <div key={roomName} className="print-page-section glass-card" style={{ marginBottom: '32px' }}>
-              {/* College Header */}
+            <div key={roomName} className="print-page-section">
+              {/* Formal University / College Header */}
               <div className="official-header">
-                <h2 className="official-college-title">
-                  Vasantdada Patil Pratishthan's College of Engineering & Visual Arts
-                </h2>
-                <p className="official-college-sub">
-                  Department of Examinations &bull; Academic Year 2026-2027
-                </p>
-                <div className="official-exam-badge">{examType}</div>
-                <div style={{ fontSize: '11pt', fontWeight: 600, color: '#1e293b', margin: '4px 0' }}>
-                  Subject(s): {summary}
+                <div className="official-emblem-row">
+                  <div className="college-seal-symbol">🎓</div>
+                  <div>
+                    <h2 className="official-college-title">
+                      VASANTDADA PATIL PRATISHTHAN'S COLLEGE OF ENGINEERING & VISUAL ARTS
+                    </h2>
+                    <p className="official-college-sub">
+                      Approved by AICTE New Delhi, Affiliated to University of Mumbai, Accredited by NAAC 'A' Grade
+                    </p>
+                    <p className="official-dept-title">
+                      CENTRAL EXAMINATION & CONFIDENTIAL EVALUATION DIVISION &bull; A.Y. 2026-2027
+                    </p>
+                  </div>
                 </div>
+
+                <div className="official-exam-badge">
+                  <span>{examType}</span>
+                </div>
+
+                <div className="official-subject-banner">
+                  <span>PARTICIPATING SUBJECTS & BRANCHES: <b>{summary}</b></span>
+                </div>
+
                 <div className="official-meta-grid">
-                  <span>Classroom: <u>{roomName}</u></span>
-                  <span>Layout: {rowsCount} Rows &times; {colsCount} Columns</span>
-                  <span>Benches: {benches.length}</span>
-                  <span>
-                    Students: {benches.reduce((sum, b) => sum + (b.student1 ? 1 : 0) + (b.student2 ? 1 : 0), 0)}
-                  </span>
-                  <span>Date: {new Date().toLocaleDateString('en-GB')}</span>
+                  <span>EXAMINATION HALL: <b><u>{roomName}</u></b></span>
+                  <span>LAYOUT: <b>{rowsCount} Rows &times; {colsCount} Columns</b></span>
+                  <span>TOTAL BENCHES: <b>{benches.length}</b></span>
+                  <span>TOTAL CANDIDATES: <b>{totalCandidates}</b></span>
+                  <span>DATE: <b>{currentDate}</b></span>
+                  <span>SESSION: <b>MORNING (10:00 AM - 01:00 PM)</b></span>
                 </div>
               </div>
 
-              {/* 2D Classroom Serpentine Diagram on Print Sheet */}
-              {gridMatrix && (
-                <div style={{ margin: '14px 0 20px 0' }}>
-                  <div
-                    style={{
-                      textAlign: 'center',
-                      fontStyle: 'italic',
-                      fontWeight: 'bold',
-                      fontSize: '11pt',
-                      padding: '4px',
-                      background: '#f1f5f9',
-                      border: '1px solid #000',
-                      marginBottom: '8px',
-                    }}
-                  >
-                    FRONT (Blackboard / Teacher's Desk)
-                  </div>
-
-                  <table
-                    style={{
-                      width: '100%',
-                      borderCollapse: 'collapse',
-                      textAlign: 'center',
-                      fontSize: '9pt',
-                      marginBottom: '10px',
-                    }}
-                  >
+              {/* FORMAT 1: ATTENDANCE & ANSWER BOOKLET ROSTER */}
+              {printDocType === 'ROSTER' && (
+                <div className="attendance-roster-section">
+                  <h4 className="roster-title">
+                    CANDIDATE ATTENDANCE & ANSWER BOOKLET SERIAL NO. RECORD
+                  </h4>
+                  <table className="roster-table">
                     <thead>
                       <tr>
-                        <th style={{ width: '60px', border: 'none', background: 'transparent' }}></th>
+                        <th style={{ width: '45px' }}>Desk</th>
+                        <th>Seat 1 (Left) - Roll & Name</th>
+                        <th style={{ width: '105px' }}>Candidate Sign</th>
+                        <th>Seat 2 (Right) - Roll & Name</th>
+                        <th style={{ width: '105px' }}>Candidate Sign</th>
+                        <th style={{ width: '95px' }}>Booklet No.</th>
+                        <th style={{ width: '70px' }}>Inv. Init</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {benches.map((b) => {
+                        if (!b.student1 && !b.student2) return null;
+                        return (
+                          <tr key={b.benchNo}>
+                            <td style={{ textAlign: 'center', fontWeight: 'bold' }}>#{b.benchNo}</td>
+                            <td>
+                              {b.student1 ? (
+                                <span>
+                                  <b className="print-roll">{b.student1.rollNo}</b> &bull; {b.student1.name}{' '}
+                                  <span className="print-branch">[{b.student1.department}]</span>
+                                </span>
+                              ) : (
+                                <span style={{ color: '#aaa', fontStyle: 'italic' }}>Vacant</span>
+                              )}
+                            </td>
+                            <td className="sign-blank"></td>
+                            <td>
+                              {b.student2 ? (
+                                <span>
+                                  <b className="print-roll">{b.student2.rollNo}</b> &bull; {b.student2.name}{' '}
+                                  <span className="print-branch">[{b.student2.department}]</span>
+                                </span>
+                              ) : (
+                                <span style={{ color: '#aaa', fontStyle: 'italic' }}>Vacant</span>
+                              )}
+                            </td>
+                            <td className="sign-blank"></td>
+                            <td className="sign-blank"></td>
+                            <td className="sign-blank"></td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+
+              {/* FORMAT 2: 2D SERPENTINE CLASSROOM DOOR CHART */}
+              {printDocType === 'DOOR_CHART' && gridMatrix && (
+                <div className="print-diagram-container">
+                  <h4 className="roster-title">
+                    CLASSROOM DOOR SEATING CHART (AFFIXED OUTSIDE HALL {roomName})
+                  </h4>
+                  <div className="print-blackboard-label">
+                    ▲ FRONT OF EXAMINATION HALL (Teacher's Podium &bull; Blackboard) ▲
+                  </div>
+
+                  <table className="print-diagram-table">
+                    <thead>
+                      <tr>
+                        <th style={{ width: '55px', background: 'transparent', border: 'none' }}></th>
                         {Array.from({ length: colsCount }).map((_, cIdx) => (
-                          <th
-                            key={cIdx}
-                            style={{
-                              border: '1px solid #000',
-                              background: '#f8fafc',
-                              padding: '4px',
-                              fontWeight: 'bold',
-                            }}
-                          >
-                            Column {cIdx + 1} {cIdx % 2 === 0 ? '(↓)' : '(↑)'}
+                          <th key={cIdx}>
+                            Column {cIdx + 1} {cIdx % 2 === 0 ? '(↓ Front→Back)' : '(↑ Back→Front)'}
                           </th>
                         ))}
                       </tr>
@@ -151,69 +234,47 @@ export default function PrintView({ allocations, roomGrids, examType, summary })
                     <tbody>
                       {gridMatrix.map((rowCells, rIdx) => (
                         <tr key={rIdx}>
-                          <td
-                            style={{
-                              fontWeight: 'bold',
-                              fontStyle: 'italic',
-                              paddingRight: '6px',
-                              border: 'none',
-                              textAlign: 'right',
-                            }}
-                          >
+                          <td className="row-tag-td">
                             Row {rIdx + 1}
                           </td>
                           {rowCells.map((bench, cIdx) => {
                             if (!bench || (!bench.student1 && !bench.student2)) {
                               return (
-                                <td
-                                  key={cIdx}
-                                  style={{
-                                    border: '1px dashed #999',
-                                    padding: '6px',
-                                    color: '#888',
-                                  }}
-                                >
+                                <td key={cIdx} className="empty-cell-td">
                                   Empty
                                 </td>
                               );
                             }
 
-                            const r1 = bench.student1 ? `[${bench.student1.department}] ${bench.student1.rollNo}` : '-';
-                            const r2 = bench.student2 ? `[${bench.student2.department}] ${bench.student2.rollNo}` : '-';
+                            const s1 = bench.student1;
+                            const s2 = bench.student2;
 
                             return (
-                              <td
-                                key={cIdx}
-                                style={{
-                                  border: '1px solid #000',
-                                  padding: '4px',
-                                  verticalAlign: 'middle',
-                                }}
-                              >
-                                <div style={{ fontSize: '8pt', color: '#555' }}>
-                                  Bench #{bench.benchNo}
+                              <td key={cIdx} className="bench-cell-td">
+                                <div className="cell-top-bar">
+                                  <span>Desk #{bench.benchNo}</span>
+                                  <span>R{bench.row}:C{bench.col}</span>
                                 </div>
-                                <div style={{ display: 'flex', border: '1px solid #ccc', margin: '2px 0' }}>
-                                  <div
-                                    style={{
-                                      flex: 1,
-                                      background: '#e0f2fe',
-                                      padding: '2px 4px',
-                                      fontWeight: 'bold',
-                                      borderRight: '1px solid #ccc',
-                                    }}
-                                  >
-                                    {r1}
+                                <div className="cell-seats-split">
+                                  <div className="cell-seat-left">
+                                    {s1 ? (
+                                      <>
+                                        <span className="cell-roll">{s1.rollNo}</span>
+                                        <span className="cell-dept">[{s1.department || 'CO'}]</span>
+                                      </>
+                                    ) : (
+                                      <span className="cell-vacant">-</span>
+                                    )}
                                   </div>
-                                  <div
-                                    style={{
-                                      flex: 1,
-                                      background: '#dcfce7',
-                                      padding: '2px 4px',
-                                      fontWeight: 'bold',
-                                    }}
-                                  >
-                                    {r2}
+                                  <div className="cell-seat-right">
+                                    {s2 ? (
+                                      <>
+                                        <span className="cell-roll">{s2.rollNo}</span>
+                                        <span className="cell-dept">[{s2.department || 'IT'}]</span>
+                                      </>
+                                    ) : (
+                                      <span className="cell-vacant">-</span>
+                                    )}
                                   </div>
                                 </div>
                               </td>
@@ -226,83 +287,81 @@ export default function PrintView({ allocations, roomGrids, examType, summary })
                 </div>
               )}
 
-              {/* Attendance & Signature Table */}
-              <div style={{ fontSize: '10pt', fontWeight: 'bold', margin: '12px 0 6px 0' }}>
-                Attendance & Verification Sheet
-              </div>
-              <table className="print-table custom-table">
-                <thead>
-                  <tr>
-                    <th className="bench-col" style={{ width: '7%' }}>Bench</th>
-                    <th style={{ width: '8%' }}>Position</th>
-                    <th className="seat-col" style={{ width: '35%' }}>Seat 1 (Left Seat)</th>
-                    <th className="sign-col" style={{ width: '10%' }}>Sign</th>
-                    <th className="seat-col" style={{ width: '35%' }}>Seat 2 (Right Seat)</th>
-                    <th className="sign-col" style={{ width: '10%' }}>Sign</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {benches.map((bench) => {
-                    const s1 = bench.student1;
-                    const s2 = bench.student2;
-
-                    return (
-                      <tr key={bench.benchNo}>
-                        <td className="bench-col" style={{ fontWeight: 'bold', textAlign: 'center' }}>
-                          #{bench.benchNo}
-                        </td>
-                        <td style={{ textAlign: 'center', fontSize: '9pt', color: '#555' }}>
-                          R{bench.row || '-'}:C{bench.col || '-'}
-                        </td>
-
-                        {/* Seat 1 */}
-                        <td className="seat-col">
-                          {s1 ? (
-                            <div>
-                              <b style={{ fontFamily: 'monospace', color: '#0369a1' }}>
-                                [{s1.department}] {s1.rollNo}
-                              </b>
-                              <span style={{ marginLeft: '6px', color: '#334155' }}>{s1.name}</span>
+              {/* FORMAT 3: DESK SLIPS / STICKERS */}
+              {printDocType === 'DESK_SLIPS' && (
+                <div className="print-desk-slips-container">
+                  <h4 className="roster-title">
+                    INDIVIDUAL BENCH IDENTIFICATION SLIPS (PRINT &bull; CUT &bull; AFFIX ON DESKS)
+                  </h4>
+                  <div className="desk-slips-grid">
+                    {benches.map((b) => {
+                      if (!b.student1 && !b.student2) return null;
+                      return (
+                        <div key={b.benchNo} className="desk-slip-item">
+                          <div className="slip-header">
+                            <span className="slip-hall">{roomName}</span>
+                            <span className="slip-desk-no">DESK #{b.benchNo}</span>
+                            <span className="slip-pos">R{b.row}:C{b.col}</span>
+                          </div>
+                          <div className="slip-body">
+                            <div className="slip-seat">
+                              <span className="slip-seat-tag">SEAT 1 (LEFT)</span>
+                              {b.student1 ? (
+                                <>
+                                  <b className="slip-roll">{b.student1.rollNo}</b>
+                                  <span className="slip-name">{b.student1.name}</span>
+                                  <span className="slip-dept">[{b.student1.department}]</span>
+                                </>
+                              ) : (
+                                <span className="slip-vacant">Vacant</span>
+                              )}
                             </div>
-                          ) : (
-                            <span style={{ color: '#94a3b8' }}>- Vacant -</span>
-                          )}
-                        </td>
-                        <td className="sign-col"></td>
-
-                        {/* Seat 2 */}
-                        <td className="seat-col">
-                          {s2 ? (
-                            <div>
-                              <b style={{ fontFamily: 'monospace', color: '#15803d' }}>
-                                [{s2.department}] {s2.rollNo}
-                              </b>
-                              <span style={{ marginLeft: '6px', color: '#334155' }}>{s2.name}</span>
+                            <div className="slip-divider"></div>
+                            <div className="slip-seat">
+                              <span className="slip-seat-tag">SEAT 2 (RIGHT)</span>
+                              {b.student2 ? (
+                                <>
+                                  <b className="slip-roll">{b.student2.rollNo}</b>
+                                  <span className="slip-name">{b.student2.name}</span>
+                                  <span className="slip-dept">[{b.student2.department}]</span>
+                                </>
+                              ) : (
+                                <span className="slip-vacant">Vacant</span>
+                              )}
                             </div>
-                          ) : (
-                            <span style={{ color: '#94a3b8' }}>- Vacant -</span>
-                          )}
-                        </td>
-                        <td className="sign-col"></td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
 
-              {/* Signatures Footer */}
-              <div className="official-footer">
-                <div>
-                  <div className="sign-line">Junior Supervisor Signature</div>
-                  <div style={{ fontSize: '9pt', color: '#666', marginTop: '2px' }}>Name: _________________</div>
+              {/* Official Supervisor Signatures & Statutory Verification Footer */}
+              <div className="official-signatures-footer">
+                <div className="sig-stat-block">
+                  <div>Total Candidates Allotted: <b>{totalCandidates}</b></div>
+                  <div>Total Present: ______________</div>
+                  <div>Total Absent: ______________</div>
+                  <div>Cases of Malpractice: <b>NIL</b></div>
                 </div>
-                <div>
-                  <div className="sign-line">Senior Supervisor Signature</div>
-                  <div style={{ fontSize: '9pt', color: '#666', marginTop: '2px' }}>Name: _________________</div>
+
+                <div className="sig-box">
+                  <div className="sig-line"></div>
+                  <span>Junior Supervisor / Invigilator</span>
+                  <span className="sig-sub">(Name & Signature)</span>
                 </div>
-                <div>
-                  <div className="sign-line">Exam Incharge / COE</div>
-                  <div style={{ fontSize: '9pt', color: '#666', marginTop: '2px' }}>College Seal</div>
+
+                <div className="sig-box">
+                  <div className="sig-line"></div>
+                  <span>Senior Supervisor / COE</span>
+                  <span className="sig-sub">(Official Seal & Verification)</span>
+                </div>
+
+                <div className="sig-box">
+                  <div className="sig-line"></div>
+                  <span>Chief Conductor</span>
+                  <span className="sig-sub">(Principal / Dean Academics)</span>
                 </div>
               </div>
             </div>

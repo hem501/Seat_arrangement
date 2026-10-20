@@ -11,6 +11,10 @@ import {
   Compass,
   DoorOpen,
   Sparkles,
+  ShieldCheck,
+  MapPin,
+  X,
+  FastForward,
 } from 'lucide-react';
 
 export default function BenchView({ allocations, roomGrids, examType, summary, groups = [] }) {
@@ -19,6 +23,7 @@ export default function BenchView({ allocations, roomGrids, examType, summary, g
   const [showFlowGuide, setShowFlowGuide] = useState(true);
   const [simulationStep, setSimulationStep] = useState(null);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [simSpeed, setSimSpeed] = useState(700); // ms per step
   const playTimerRef = useRef(null);
 
   const roomNames = Object.keys(allocations || {});
@@ -28,6 +33,7 @@ export default function BenchView({ allocations, roomGrids, examType, summary, g
   const currentSimRoom = selectedRoom === 'ALL' ? roomNames[0] : selectedRoom;
   const simBenches = allocations?.[currentSimRoom] || [];
 
+  // Traversal animation timer
   useEffect(() => {
     if (isPlaying) {
       playTimerRef.current = setInterval(() => {
@@ -40,14 +46,14 @@ export default function BenchView({ allocations, roomGrids, examType, summary, g
           }
           return next;
         });
-      }, 750);
+      }, simSpeed);
     } else {
       if (playTimerRef.current) clearInterval(playTimerRef.current);
     }
     return () => {
       if (playTimerRef.current) clearInterval(playTimerRef.current);
     };
-  }, [isPlaying, simBenches.length]);
+  }, [isPlaying, simBenches.length, simSpeed]);
 
   const handleTogglePlay = () => {
     if (isPlaying) {
@@ -65,6 +71,56 @@ export default function BenchView({ allocations, roomGrids, examType, summary, g
     setIsPlaying(false);
     setSimulationStep(null);
   };
+
+  const handleStepForward = () => {
+    setIsPlaying(false);
+    setSimulationStep((prev) => {
+      const maxSteps = simBenches.length || 30;
+      const next = (prev === null ? 0 : prev) + 1;
+      return next > maxSteps ? 1 : next;
+    });
+  };
+
+  // Locate candidate across all rooms if search query matches
+  let foundCandidate = null;
+  if (query) {
+    for (const rName of roomNames) {
+      const benches = allocations[rName] || [];
+      for (const b of benches) {
+        if (
+          b.student1 &&
+          ((b.student1.rollNo && b.student1.rollNo.toLowerCase().includes(query)) ||
+            (b.student1.name && b.student1.name.toLowerCase().includes(query)))
+        ) {
+          foundCandidate = {
+            student: b.student1,
+            room: rName,
+            benchNo: b.benchNo,
+            row: b.row,
+            col: b.col,
+            seat: 'Seat 1 (Left)',
+          };
+          break;
+        }
+        if (
+          b.student2 &&
+          ((b.student2.rollNo && b.student2.rollNo.toLowerCase().includes(query)) ||
+            (b.student2.name && b.student2.name.toLowerCase().includes(query)))
+        ) {
+          foundCandidate = {
+            student: b.student2,
+            room: rName,
+            benchNo: b.benchNo,
+            row: b.row,
+            col: b.col,
+            seat: 'Seat 2 (Right)',
+          };
+          break;
+        }
+      }
+      if (foundCandidate) break;
+    }
+  }
 
   if (!allocations || Object.keys(allocations).length === 0) {
     return (
@@ -86,7 +142,7 @@ export default function BenchView({ allocations, roomGrids, examType, summary, g
         <div>
           <div className="card-title">
             <LayoutGrid size={20} color="#38bdf8" />
-            <span>Classroom Serpentine Seating Layout</span>
+            <span>Classroom 2D Serpentine Seating Layout</span>
           </div>
           <p className="exam-summary-subtitle">
             {summary} &bull; <b style={{ color: '#e2e8f0' }}>{examType}</b>
@@ -114,9 +170,44 @@ export default function BenchView({ allocations, roomGrids, examType, summary, g
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
+            {searchQuery && (
+              <button
+                className="clear-search-btn"
+                onClick={() => setSearchQuery('')}
+                title="Clear search"
+              >
+                <X size={13} />
+              </button>
+            )}
           </div>
         </div>
       </div>
+
+      {/* Instant Seat Locator Banner */}
+      {foundCandidate && (
+        <div className="candidate-locator-banner">
+          <div className="locator-info">
+            <MapPin size={18} color="#10b981" />
+            <div>
+              <span className="locator-title">
+                Candidate Located: <b>{foundCandidate.student.name}</b> (<code>{foundCandidate.student.rollNo}</code>)
+              </span>
+              <span className="locator-sub">
+                Hall: <b>{foundCandidate.room}</b> &bull; Desk: <b>#{foundCandidate.benchNo}</b> &bull; Position: Row{' '}
+                {foundCandidate.row}, Col {foundCandidate.col} ({foundCandidate.seat})
+              </span>
+            </div>
+          </div>
+          {selectedRoom !== 'ALL' && selectedRoom !== foundCandidate.room && (
+            <button
+              onClick={() => setSelectedRoom(foundCandidate.room)}
+              className="btn btn-sm btn-success"
+            >
+              Switch to {foundCandidate.room}
+            </button>
+          )}
+        </div>
+      )}
 
       {/* Traversal Simulation Strip */}
       <div className="sim-control-strip">
@@ -129,28 +220,53 @@ export default function BenchView({ allocations, roomGrids, examType, summary, g
             <span>{isPlaying ? 'Pause Simulation' : '▶ Animate Snake Traversal'}</span>
           </button>
 
+          <button
+            onClick={handleStepForward}
+            className="btn btn-sm btn-secondary"
+            title="Step 1 desk forward"
+          >
+            <FastForward size={14} />
+            <span>Step</span>
+          </button>
+
           {simulationStep !== null && (
             <button onClick={handleResetSim} className="btn btn-sm btn-secondary" title="Reset Simulation">
               <RotateCcw size={14} />
             </button>
           )}
 
+          {/* Speed Toggle */}
+          <div className="speed-pills">
+            <button
+              className={`speed-pill ${simSpeed === 700 ? 'active' : ''}`}
+              onClick={() => setSimSpeed(700)}
+            >
+              1x
+            </button>
+            <button
+              className={`speed-pill ${simSpeed === 350 ? 'active' : ''}`}
+              onClick={() => setSimSpeed(350)}
+            >
+              2x
+            </button>
+          </div>
+
           <span className="sim-status-label">
             {simulationStep !== null ? (
               <span>
-                Active Step: <b style={{ color: '#f59e0b' }}>Desk #{simulationStep} of {simBenches.length}</b>{' '}
-                (Column {simBenches[simulationStep - 1]?.col || 1}, Row {simBenches[simulationStep - 1]?.row || 1})
+                Simulating: <b style={{ color: '#f59e0b' }}>Desk #{simulationStep} of {simBenches.length}</b>{' '}
+                (Col {simBenches[simulationStep - 1]?.col || 1}, Row {simBenches[simulationStep - 1]?.row || 1})
               </span>
             ) : (
               <span className="sim-legend-text">
-                Serpentine Path: <b>Col 1 (Front &rarr; Back ↓) &bull; Col 2 (Back &rarr; Front ↑) &bull; Col 3 (Front &rarr; Back ↓)</b>
+                Serpentine Path: <b>Col 1 (Down ↓) &bull; Col 2 (Up ↑) &bull; Col 3 (Down ↓)</b>
               </span>
             )}
           </span>
         </div>
 
         <div className="active-room-indicator">
-          <span>Active Hall: <b style={{ color: '#38bdf8' }}>{currentSimRoom}</b></span>
+          <span>Active Sim Hall: <b style={{ color: '#38bdf8' }}>{currentSimRoom}</b></span>
         </div>
       </div>
 
@@ -218,14 +334,16 @@ export default function BenchView({ allocations, roomGrids, examType, summary, g
                 {/* Front Blackboard & Teacher's Desk */}
                 <div className="blackboard-bar">
                   <div className="door-indicator left">
-                    <DoorOpen size={14} /> Entrance
+                    <DoorOpen size={14} /> Main Entrance
                   </div>
                   <div className="blackboard-title">
-                    <span className="chalk-bold">FRONT OF CLASSROOM</span>
-                    <span className="chalk-sub">(Invigilator Desk &bull; Question Paper Distribution Point)</span>
+                    <span className="chalk-bold">▲ FRONT OF EXAMINATION HALL ▲</span>
+                    <span className="chalk-sub">
+                      Invigilator's Podium &bull; Question Paper & Answer Booklet Control Point
+                    </span>
                   </div>
                   <div className="door-indicator right">
-                    <DoorOpen size={14} /> Exit
+                    <DoorOpen size={14} /> Exit Door
                   </div>
                 </div>
 
@@ -271,7 +389,7 @@ export default function BenchView({ allocations, roomGrids, examType, summary, g
                         if (!bench) {
                           return (
                             <div key={cIdx} className="desk-empty-slot">
-                              <span>Empty Desk</span>
+                              <span>Empty Slot</span>
                             </div>
                           );
                         }
@@ -296,8 +414,8 @@ export default function BenchView({ allocations, roomGrids, examType, summary, g
 
                         const isEvenCol = cIdx % 2 === 0;
                         let flowDir = isEvenCol ? '↓ Down' : '↑ Up';
-                        if (rIdx === rowsCount - 1 && cIdx === 0) flowDir = '↷ Turn Col 2';
-                        if (rIdx === 0 && cIdx === 1) flowDir = '↷ Turn Col 3';
+                        if (rIdx === rowsCount - 1 && cIdx === 0) flowDir = '↷ Turn to Col 2';
+                        if (rIdx === 0 && cIdx === 1) flowDir = '↷ Turn to Col 3';
 
                         return (
                           <div
@@ -312,17 +430,22 @@ export default function BenchView({ allocations, roomGrids, examType, summary, g
                                 Desk #{bench.benchNo}
                                 {showFlowGuide && <span className="desk-flow-indicator">({flowDir})</span>}
                               </span>
-                              <span className="desk-grid-coords">R{bench.row}:C{bench.col}</span>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                <span className="anti-cheat-icon" title="Interleaved Dual-Branch Isolation">
+                                  <ShieldCheck size={11} color="#10b981" />
+                                </span>
+                                <span className="desk-grid-coords">R{bench.row}:C{bench.col}</span>
+                              </div>
                             </div>
 
                             {/* 2-Seat Bench Split */}
                             <div className="desk-seats-split">
-                              {/* Seat 1 (Left) */}
+                              {/* Seat 1 (Left Desk) */}
                               <div className={`seat-half seat-1 ${matchS1 ? 'match' : ''}`}>
                                 {s1 ? (
                                   <>
                                     <div className="seat-badge-pill pill-s1">
-                                      <span>{s1.department || 'CE'}</span>
+                                      <span>{s1.department || 'CO'}</span>
                                       {s1.subject && <span className="sub-tag">{s1.subject}</span>}
                                     </div>
                                     <span className="seat-roll-text">{s1.rollNo}</span>
@@ -335,7 +458,7 @@ export default function BenchView({ allocations, roomGrids, examType, summary, g
                                 )}
                               </div>
 
-                              {/* Seat 2 (Right) */}
+                              {/* Seat 2 (Right Desk) */}
                               <div className={`seat-half seat-2 ${matchS2 ? 'match' : ''}`}>
                                 {s2 ? (
                                   <>

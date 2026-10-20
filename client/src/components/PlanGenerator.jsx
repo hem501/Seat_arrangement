@@ -1,5 +1,19 @@
-import React from 'react';
-import { Plus, Trash2, Sparkles, Building2, Layers, BookOpen, AlertCircle, Settings, CheckCircle2 } from 'lucide-react';
+import React, { useState } from 'react';
+import {
+  Plus,
+  Trash2,
+  Sparkles,
+  Building2,
+  Layers,
+  BookOpen,
+  AlertCircle,
+  Settings,
+  Clock,
+  Calendar,
+  CheckCircle2,
+  LayoutTemplate,
+  Sliders,
+} from 'lucide-react';
 
 export default function PlanGenerator({
   examType,
@@ -13,15 +27,25 @@ export default function PlanGenerator({
   loading,
   error,
 }) {
+  const [examSession, setExamSession] = useState('MORNING (10:00 AM - 01:00 PM)');
+  const [examDate, setExamDate] = useState('2026-11-15');
+
   const handleAddGroup = () => {
     const depts = ['CO', 'IT', 'AI', 'ECS'];
     const nextDept = depts[groups.length % depts.length] || 'CO';
+    const defaultSubjects = {
+      CO: 'DBMS - Database Management Systems',
+      IT: 'WT - Web Technologies',
+      AI: 'ML - Machine Learning & Neural Networks',
+      ECS: 'CNS - Cryptography & Network Security',
+    };
+
     setGroups([
       ...groups,
       {
         department: nextDept,
         division: 'A',
-        subject: groups.length === 0 ? 'DBMS' : groups.length === 1 ? 'WT' : groups.length === 2 ? 'ML' : 'CNS',
+        subject: defaultSubjects[nextDept] || 'DBMS',
       },
     ]);
   };
@@ -39,7 +63,7 @@ export default function PlanGenerator({
 
   const handleAddRoom = () => {
     const nextNum = 101 + rooms.length;
-    setRooms([...rooms, { roomName: `Room ${nextNum}`, rows: 10, cols: 3, capacity: 30 }]);
+    setRooms([...rooms, { roomName: `Hall ${nextNum}`, rows: 10, cols: 3, capacity: 30 }]);
   };
 
   const handleRemoveRoom = (index) => {
@@ -65,6 +89,30 @@ export default function PlanGenerator({
     setRooms(updated);
   };
 
+  // Preset Configurations for standard university exam halls
+  const applyPreset = (presetType) => {
+    if (presetType === '2-HALL') {
+      setRooms([
+        { roomName: 'Hall 101', rows: 10, cols: 3, capacity: 30 },
+        { roomName: 'Hall 102', rows: 10, cols: 3, capacity: 30 },
+      ]);
+    } else if (presetType === '3-HALL') {
+      setRooms([
+        { roomName: 'Hall 101', rows: 10, cols: 3, capacity: 30 },
+        { roomName: 'Hall 102', rows: 10, cols: 3, capacity: 30 },
+        { roomName: 'Hall 103', rows: 10, cols: 3, capacity: 30 },
+      ]);
+    } else if (presetType === '5-HALL') {
+      setRooms([
+        { roomName: 'Hall 101', rows: 10, cols: 3, capacity: 30 },
+        { roomName: 'Hall 102', rows: 10, cols: 3, capacity: 30 },
+        { roomName: 'Hall 103', rows: 10, cols: 3, capacity: 30 },
+        { roomName: 'Hall 201', rows: 10, cols: 3, capacity: 30 },
+        { roomName: 'Hall 202', rows: 10, cols: 3, capacity: 30 },
+      ]);
+    }
+  };
+
   // Helper to get student count in MongoDB for this dept and div
   const getDeptCount = (dept, div) => {
     const found = (departments || []).find(
@@ -87,9 +135,9 @@ export default function PlanGenerator({
       <div className="card-title-row">
         <div className="card-title">
           <Settings size={20} color="#38bdf8" />
-          <span>Session Parameters</span>
+          <span>Examination Session Parameters</span>
         </div>
-        <span className="badge-official">Official Config</span>
+        <span className="badge-official">Official COE Config</span>
       </div>
 
       {error && (
@@ -99,28 +147,65 @@ export default function PlanGenerator({
         </div>
       )}
 
-      {/* 1. Exam Name / Title */}
+      {/* 1. Exam Name / Title & Session */}
       <div className="form-group">
         <label className="form-label">
           <BookOpen size={14} color="#94a3b8" />
-          <span>Examination Header Title</span>
+          <span>Official Examination Title</span>
         </label>
         <input
           type="text"
           className="form-input"
           value={examType}
           onChange={(e) => setExamType(e.target.value)}
-          placeholder="e.g. End Semester Examination - May 2027"
+          placeholder="e.g. End Semester Examination - Academic Year 2026-27"
         />
+      </div>
+
+      {/* Examination Session & Time */}
+      <div className="form-row-2">
+        <div className="form-group">
+          <label className="form-label">
+            <Clock size={13} color="#94a3b8" />
+            <span>Exam Timing / Shift</span>
+          </label>
+          <select
+            className="form-select"
+            value={examSession}
+            onChange={(e) => setExamSession(e.target.value)}
+          >
+            <option value="MORNING (10:00 AM - 01:00 PM)">Morning Session (10:00 AM - 1:00 PM)</option>
+            <option value="AFTERNOON (02:00 PM - 05:00 PM)">Afternoon Session (2:00 PM - 5:00 PM)</option>
+            <option value="EVENING (05:30 PM - 07:30 PM)">Evening / Remedial (5:30 PM - 7:30 PM)</option>
+          </select>
+        </div>
+
+        <div className="form-group">
+          <label className="form-label">
+            <Calendar size={13} color="#94a3b8" />
+            <span>Examination Date</span>
+          </label>
+          <input
+            type="date"
+            className="form-input"
+            value={examDate}
+            onChange={(e) => setExamDate(e.target.value)}
+          />
+        </div>
       </div>
 
       {/* 2. Participating Branch Groups */}
       <div className="section-divider">
         <div className="section-header-row">
-          <label className="form-label" style={{ marginBottom: 0 }}>
-            <Layers size={14} color="#94a3b8" />
-            <span>Participating Exam Groups (Interleaved)</span>
-          </label>
+          <div>
+            <label className="form-label" style={{ marginBottom: 0 }}>
+              <Layers size={14} color="#94a3b8" />
+              <span>Interleaved Branch Groups (Dual-Seater Desks)</span>
+            </label>
+            <span className="section-subtext">
+              Seat 1 & Seat 2 alternate branches to eliminate copying
+            </span>
+          </div>
           <button type="button" onClick={handleAddGroup} className="btn btn-sm btn-secondary">
             <Plus size={13} /> Add Branch
           </button>
@@ -135,11 +220,11 @@ export default function PlanGenerator({
               <div key={idx} className={`group-row-item ${isLeft ? 'seat-left' : 'seat-right'}`}>
                 <div className="group-seat-indicator">
                   <span className={`seat-badge ${isLeft ? 'seat-1' : 'seat-2'}`}>
-                    {isLeft ? 'Seat 1 (Left)' : 'Seat 2 (Right)'}
+                    {isLeft ? 'Seat 1 (Left Desk)' : 'Seat 2 (Right Desk)'}
                   </span>
                   {count !== null && (
                     <span className="count-pill">
-                      {count} Candidates in DB
+                      <b>{count}</b> Candidates in MongoDB
                     </span>
                   )}
                 </div>
@@ -152,31 +237,31 @@ export default function PlanGenerator({
                       value={group.department}
                       onChange={(e) => handleUpdateGroup(idx, 'department', e.target.value)}
                     >
-                      <option value="CO">CO (Computer Engg)</option>
-                      <option value="IT">IT (Information Tech)</option>
-                      <option value="AI">AI (Artificial Intelligence)</option>
-                      <option value="ECS">ECS (Electronics & CS)</option>
+                      <option value="CO">CO - Computer Engineering</option>
+                      <option value="IT">IT - Information Technology</option>
+                      <option value="AI">AI - Artificial Intelligence & Data Science</option>
+                      <option value="ECS">ECS - Electronics & Computer Science</option>
                     </select>
                   </div>
 
                   <div>
-                    <label className="field-label">Div</label>
+                    <label className="field-label">Division</label>
                     <select
                       className="form-select"
                       value={group.division}
                       onChange={(e) => handleUpdateGroup(idx, 'division', e.target.value)}
                     >
-                      <option value="A">Div A</option>
-                      <option value="B">Div B</option>
+                      <option value="A">Division A</option>
+                      <option value="B">Division B</option>
                     </select>
                   </div>
 
                   <div>
-                    <label className="field-label">Subject Code / Name</label>
+                    <label className="field-label">Subject Code / Title</label>
                     <input
                       type="text"
                       className="form-input"
-                      placeholder="e.g. DBMS / WT"
+                      placeholder="e.g. DBMS / WT / ML"
                       value={group.subject}
                       onChange={(e) => handleUpdateGroup(idx, 'subject', e.target.value)}
                     />
@@ -207,14 +292,40 @@ export default function PlanGenerator({
           <div>
             <label className="form-label" style={{ marginBottom: 0 }}>
               <Building2 size={14} color="#94a3b8" />
-              <span>Assigned Examination Halls</span>
+              <span>Assigned Examination Halls / Blocks</span>
             </label>
             <span className="hall-summary-meta">
-              Total Block: {totalBenches} Benches ({totalSeats} Seats Capacity)
+              Total Capacity: <b>{totalBenches}</b> Benches ({totalSeats} Desks)
             </span>
           </div>
           <button type="button" onClick={handleAddRoom} className="btn btn-sm btn-secondary">
             <Plus size={13} /> Add Hall
+          </button>
+        </div>
+
+        {/* Quick Presets */}
+        <div className="presets-bar">
+          <span className="presets-label">Quick Presets:</span>
+          <button
+            type="button"
+            className="preset-btn"
+            onClick={() => applyPreset('2-HALL')}
+          >
+            2 Halls (60 Benches)
+          </button>
+          <button
+            type="button"
+            className="preset-btn"
+            onClick={() => applyPreset('3-HALL')}
+          >
+            3 Halls (90 Benches)
+          </button>
+          <button
+            type="button"
+            className="preset-btn"
+            onClick={() => applyPreset('5-HALL')}
+          >
+            5 Halls (150 Benches)
           </button>
         </div>
 
@@ -232,7 +343,7 @@ export default function PlanGenerator({
                     className="form-input room-name-input"
                     value={room.roomName}
                     onChange={(e) => handleUpdateRoom(idx, 'roomName', e.target.value)}
-                    placeholder="Room Name"
+                    placeholder="Hall Name (e.g. Hall 101)"
                   />
                   <div className="room-cap-badge">
                     <span>{cap} Benches ({cap * 2} Seats)</span>
@@ -255,7 +366,7 @@ export default function PlanGenerator({
                     <input
                       type="number"
                       min="1"
-                      max="20"
+                      max="25"
                       className="form-input dim-input"
                       value={r}
                       onChange={(e) => handleUpdateRoom(idx, 'rows', e.target.value)}
@@ -273,7 +384,7 @@ export default function PlanGenerator({
                       onChange={(e) => handleUpdateRoom(idx, 'cols', e.target.value)}
                     />
                   </div>
-                  <span className="dim-caption">Default Standard: 10 &times; 3</span>
+                  <span className="dim-caption">Standard University Block: 10 &times; 3</span>
                 </div>
               </div>
             );
@@ -290,7 +401,7 @@ export default function PlanGenerator({
         className="btn btn-primary btn-generate-main"
       >
         <Sparkles size={18} />
-        <span>{loading ? 'Computing Serpentine Allocations...' : 'Generate Seating Plan'}</span>
+        <span>{loading ? 'Computing Serpentine Allocation Engine...' : 'Generate Seating Plan'}</span>
       </button>
     </div>
   );
