@@ -1,0 +1,15 @@
+# Maven build artifacts
+backend/target/
+target/
+*.class
+
+# Node / Frontend
+node_modules/
+dist/
+.DS_Store
+
+# IDE & OS
+.idea/
+*.iml
+.vscode/
+Thumbs.db

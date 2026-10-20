@@ -1,0 +1,15 @@
+{
+  "name": "exam-seat-arrangement",
+  "version": "2.0.0",
+  "description": "Exam Seat Arrangement System with Spring Boot, MongoDB & React JS",
+  "scripts": {
+    "backend": "cd backend && mvnw.cmd spring-boot:run",
+    "server": "cd backend && mvnw.cmd spring-boot:run",
+    "client": "npm --prefix client dev",
+    "seed": "powershell -Command \"Invoke-RestMethod -Uri http://localhost:5000/api/students/seed -Method POST\"",
+    "build:backend": "cd backend && mvnw.cmd clean package -DskipTests",
+    "build:client": "npm --prefix client run build",
+    "install:client": "npm --prefix client install"
+  },
+  "keywords": ["exam", "seating", "mongodb", "spring-boot", "react", "interleaving"]
+}
