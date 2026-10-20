@@ -4,11 +4,9 @@ import {
   Sparkles,
   Server,
   Calendar,
-  Clock,
   ShieldCheck,
-  Globe,
   Settings2,
-  ExternalLink,
+  Activity,
 } from 'lucide-react';
 import { getApiBase } from '../api';
 import ApiConfigModal from './ApiConfigModal';
@@ -64,6 +62,15 @@ export default function Header({ dbStatus, onStartTour, onRefreshMeta }) {
             <div className="session-pill hidden-mobile" title="Current Academic Term">
               <Calendar size={13} color="#94a3b8" />
               <span>A.Y. 2026-27 &bull; {currentDate}</span>
+            </div>
+
+            {/* Automated Keep-Alive Worker Pill */}
+            <div
+              className="keepalive-badge"
+              title="Automated Keep-Alive: Pings backend every 9 minutes so Render cloud service never goes to sleep"
+            >
+              <Activity size={13} className="pulse-heartbeat" color="#10b981" />
+              <span>Keep-Alive: <b>9m Ping Active</b></span>
             </div>
 
             {/* Cloud Backend / Render Connection Pill (Clickable) */}

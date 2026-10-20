@@ -51,6 +51,24 @@ export default function App() {
     fetchMetadata();
   }, []);
 
+  // Automated 9-Minute Keep-Alive Ping (Prevents Render Free Tier backend from spinning down)
+  useEffect(() => {
+    const PING_INTERVAL = 9 * 60 * 1000; // 9 minutes (Render sleeps after 15 minutes of zero HTTP requests)
+    const intervalId = setInterval(() => {
+      fetch(apiUrl('/api/health'))
+        .then((r) => r.json())
+        .then((data) => {
+          setDbStatus(data);
+          console.log('[Render Keep-Alive] Inbound ping dispatched at', new Date().toLocaleTimeString());
+        })
+        .catch((err) => {
+          console.debug('[Render Keep-Alive] Ping notice:', err);
+        });
+    }, PING_INTERVAL);
+
+    return () => clearInterval(intervalId);
+  }, []);
+
   // Generate Seating Plan (Calls exact serpentine algorithm with MongoDB data)
   const handleGenerate = async () => {
     setLoading(true);
