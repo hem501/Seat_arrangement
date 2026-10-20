@@ -1,85 +1,25 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState } from 'react';
 import {
   Search,
   Building2,
   ArrowDown,
   ArrowUp,
   LayoutGrid,
-  Play,
-  Pause,
-  RotateCcw,
   Compass,
   DoorOpen,
-  Sparkles,
   ShieldCheck,
   MapPin,
   X,
-  FastForward,
 } from 'lucide-react';
 
 export default function BenchView({ allocations, roomGrids, examType, summary, groups = [] }) {
   const [selectedRoom, setSelectedRoom] = useState('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [showFlowGuide, setShowFlowGuide] = useState(true);
-  const [simulationStep, setSimulationStep] = useState(null);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [simSpeed, setSimSpeed] = useState(700); // ms per step
-  const playTimerRef = useRef(null);
 
   const roomNames = Object.keys(allocations || {});
   const activeRooms = selectedRoom === 'ALL' ? roomNames : [selectedRoom];
   const query = searchQuery.trim().toLowerCase();
-
-  const currentSimRoom = selectedRoom === 'ALL' ? roomNames[0] : selectedRoom;
-  const simBenches = allocations?.[currentSimRoom] || [];
-
-  // Traversal animation timer
-  useEffect(() => {
-    if (isPlaying) {
-      playTimerRef.current = setInterval(() => {
-        setSimulationStep((prev) => {
-          const maxSteps = simBenches.length || 30;
-          const next = (prev === null ? 0 : prev) + 1;
-          if (next > maxSteps) {
-            setIsPlaying(false);
-            return null;
-          }
-          return next;
-        });
-      }, simSpeed);
-    } else {
-      if (playTimerRef.current) clearInterval(playTimerRef.current);
-    }
-    return () => {
-      if (playTimerRef.current) clearInterval(playTimerRef.current);
-    };
-  }, [isPlaying, simBenches.length, simSpeed]);
-
-  const handleTogglePlay = () => {
-    if (isPlaying) {
-      setIsPlaying(false);
-    } else {
-      setShowFlowGuide(true);
-      if (simulationStep === null || simulationStep >= simBenches.length) {
-        setSimulationStep(1);
-      }
-      setIsPlaying(true);
-    }
-  };
-
-  const handleResetSim = () => {
-    setIsPlaying(false);
-    setSimulationStep(null);
-  };
-
-  const handleStepForward = () => {
-    setIsPlaying(false);
-    setSimulationStep((prev) => {
-      const maxSteps = simBenches.length || 30;
-      const next = (prev === null ? 0 : prev) + 1;
-      return next > maxSteps ? 1 : next;
-    });
-  };
 
   // Locate candidate across all rooms if search query matches
   let foundCandidate = null;
@@ -157,7 +97,7 @@ export default function BenchView({ allocations, roomGrids, examType, summary, g
             title="Toggle Serpentine Traversal direction badges on each desk"
           >
             <Compass size={14} />
-            <span>Traversal Path: {showFlowGuide ? 'Visible' : 'Hidden'}</span>
+            <span>Traversal Flow: {showFlowGuide ? 'Visible' : 'Hidden'}</span>
           </button>
 
           {/* Real-time Search with Bench Highlighting */}
@@ -208,67 +148,6 @@ export default function BenchView({ allocations, roomGrids, examType, summary, g
           )}
         </div>
       )}
-
-      {/* Traversal Simulation Strip */}
-      <div className="sim-control-strip">
-        <div className="sim-buttons-group">
-          <button
-            onClick={handleTogglePlay}
-            className={`btn btn-sm ${isPlaying ? 'btn-amber' : 'btn-success'}`}
-          >
-            {isPlaying ? <Pause size={14} /> : <Play size={14} />}
-            <span>{isPlaying ? 'Pause Simulation' : '▶ Animate Snake Traversal'}</span>
-          </button>
-
-          <button
-            onClick={handleStepForward}
-            className="btn btn-sm btn-secondary"
-            title="Step 1 desk forward"
-          >
-            <FastForward size={14} />
-            <span>Step</span>
-          </button>
-
-          {simulationStep !== null && (
-            <button onClick={handleResetSim} className="btn btn-sm btn-secondary" title="Reset Simulation">
-              <RotateCcw size={14} />
-            </button>
-          )}
-
-          {/* Speed Toggle */}
-          <div className="speed-pills">
-            <button
-              className={`speed-pill ${simSpeed === 700 ? 'active' : ''}`}
-              onClick={() => setSimSpeed(700)}
-            >
-              1x
-            </button>
-            <button
-              className={`speed-pill ${simSpeed === 350 ? 'active' : ''}`}
-              onClick={() => setSimSpeed(350)}
-            >
-              2x
-            </button>
-          </div>
-
-          <span className="sim-status-label">
-            {simulationStep !== null ? (
-              <span>
-                Simulating: <b style={{ color: '#f59e0b' }}>Desk #{simulationStep} of {simBenches.length}</b>{' '}
-                (Col {simBenches[simulationStep - 1]?.col || 1}, Row {simBenches[simulationStep - 1]?.row || 1})
-              </span>
-            ) : (
-              <span className="sim-legend-text">
-                Serpentine Path: <b>Col 1 (Down ↓) &bull; Col 2 (Up ↑) &bull; Col 3 (Down ↓)</b>
-              </span>
-            )}
-          </span>
-        </div>
-
-        <div className="active-room-indicator">
-          <span>Active Sim Hall: <b style={{ color: '#38bdf8' }}>{currentSimRoom}</b></span>
-        </div>
-      </div>
 
       {/* Classroom Filter Tabs */}
       <div className="room-tabs-bar">
@@ -409,9 +288,6 @@ export default function BenchView({ allocations, roomGrids, examType, summary, g
                             (s2.name && s2.name.toLowerCase().includes(query)));
                         const isHighlighted = matchS1 || matchS2;
 
-                        const isSimActive = simulationStep !== null && bench.benchNo === simulationStep;
-                        const isSimPassed = simulationStep !== null && bench.benchNo < simulationStep;
-
                         const isEvenCol = cIdx % 2 === 0;
                         let flowDir = isEvenCol ? '↓ Down' : '↑ Up';
                         if (rIdx === rowsCount - 1 && cIdx === 0) flowDir = '↷ Turn to Col 2';
@@ -420,9 +296,7 @@ export default function BenchView({ allocations, roomGrids, examType, summary, g
                         return (
                           <div
                             key={cIdx}
-                            className={`desk-workstation ${isSimActive ? 'sim-active' : ''} ${
-                              isHighlighted ? 'bench-highlighted' : ''
-                            } ${simulationStep !== null && !isSimActive && !isSimPassed ? 'sim-dimmed' : ''}`}
+                            className={`desk-workstation ${isHighlighted ? 'bench-highlighted' : ''}`}
                           >
                             {/* Desk Top Bar */}
                             <div className="desk-tag-bar">
