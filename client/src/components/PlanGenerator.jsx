@@ -15,6 +15,51 @@ import {
   Sliders,
 } from 'lucide-react';
 
+export const DEPARTMENT_SUBJECTS = {
+  CO: [
+    'DBMS - Database Management Systems',
+    'OS - Operating Systems',
+    'CN - Computer Networks',
+    'TCS - Theoretical Computer Science',
+    'SPCC - System Programming & Compiler Construction',
+    'DS - Data Structures & Algorithms',
+    'SE - Software Engineering',
+  ],
+  IT: [
+    'WT - Web Technologies',
+    'CNS - Cryptography & Network Security',
+    'DAA - Design & Analysis of Algorithms',
+    'AI - Artificial Intelligence',
+    'BCC - Big Data & Cloud Computing',
+    'SEPM - Software Engineering & Project Management',
+    'DSA - Data Structures & Algorithms',
+  ],
+  AI: [
+    'ML - Machine Learning & Neural Networks',
+    'DL - Deep Learning',
+    'NLP - Natural Language Processing',
+    'CV - Computer Vision',
+    'BDA - Big Data Analytics',
+    'DS - Data Science with Python',
+  ],
+  ECS: [
+    'CNS - Cryptography & Network Security',
+    'VLSI - VLSI Design & Technology',
+    'ES - Embedded Systems & RTOS',
+    'IOT - Internet of Things',
+    'DSP - Digital Signal Processing',
+    'COA - Computer Organization & Architecture',
+  ],
+  ME: [
+    'ROB - Robotics & Automation',
+    'MTR - Mechatronics Systems Design',
+    'ACT - Sensors & Actuators',
+    'PLC - PLC & Industrial Automation',
+    'CAD - CAD/CAM & Digital Manufacturing',
+    'MEMS - Micro Electro Mechanical Systems',
+  ],
+};
+
 export default function PlanGenerator({
   examType,
   setExamType,
@@ -82,7 +127,17 @@ export default function PlanGenerator({
 
   const handleUpdateGroup = (index, field, value) => {
     const updated = [...groups];
-    updated[index] = { ...updated[index], [field]: value };
+    if (field === 'department') {
+      const defaultSub = (DEPARTMENT_SUBJECTS[value] && DEPARTMENT_SUBJECTS[value][0]) || 'Core Subject';
+      updated[index] = {
+        ...updated[index],
+        department: value,
+        subject: defaultSub,
+        isCustomSubject: false,
+      };
+    } else {
+      updated[index] = { ...updated[index], [field]: value };
+    }
     setGroups(updated);
   };
 
@@ -295,13 +350,47 @@ export default function PlanGenerator({
 
                   <div>
                     <label className="field-label">Subject Code / Title</label>
-                    <input
-                      type="text"
-                      className="form-input"
-                      placeholder="e.g. DBMS / WT / ML"
-                      value={group.subject}
-                      onChange={(e) => handleUpdateGroup(idx, 'subject', e.target.value)}
-                    />
+                    {(() => {
+                      const deptList = DEPARTMENT_SUBJECTS[group.department] || [];
+                      const isPredefined = deptList.includes(group.subject);
+                      const isCustom = group.isCustomSubject || (!isPredefined && Boolean(group.subject));
+
+                      return (
+                        <>
+                          <select
+                            className="form-select"
+                            value={isCustom ? '__CUSTOM__' : group.subject}
+                            onChange={(e) => {
+                              if (e.target.value === '__CUSTOM__') {
+                                handleUpdateGroup(idx, 'isCustomSubject', true);
+                              } else {
+                                handleUpdateGroup(idx, 'isCustomSubject', false);
+                                handleUpdateGroup(idx, 'subject', e.target.value);
+                              }
+                            }}
+                          >
+                            {deptList.map((sub) => (
+                              <option key={sub} value={sub}>
+                                {sub}
+                              </option>
+                            ))}
+                            <option value="__CUSTOM__">+ Other / Enter Custom Subject</option>
+                          </select>
+
+                          {isCustom && (
+                            <input
+                              type="text"
+                              className="form-input"
+                              style={{ marginTop: '6px' }}
+                              placeholder="Type custom subject code & title..."
+                              value={group.subject === '__CUSTOM__' ? '' : group.subject}
+                              onChange={(e) => handleUpdateGroup(idx, 'subject', e.target.value)}
+                              autoFocus
+                            />
+                          )}
+                        </>
+                      );
+                    })()}
                   </div>
                 </div>
               </div>

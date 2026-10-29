@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import {
-  Layers,
+  Compass,
+  LogOut,
   Settings2,
 } from 'lucide-react';
 import { getApiBase } from '../api';
 import ApiConfigModal from './ApiConfigModal';
 
-export default function Header({ dbStatus, onStartTour, onRefreshMeta }) {
+export default function Header({ dbStatus, onStartTour, onRefreshMeta, onLogout }) {
   const [configModalOpen, setConfigModalOpen] = useState(false);
   const activeBase = getApiBase();
 
@@ -40,13 +41,24 @@ export default function Header({ dbStatus, onStartTour, onRefreshMeta }) {
           {/* Right Administrative Tools */}
           <div className="header-status">
             <button
-              onClick={() => setConfigModalOpen(true)}
+              onClick={onStartTour}
               className="settings-link-btn"
-              title="Configure API Base URL or test backend connection"
+              title="Start Interactive Guided Walkthrough (Driver.js)"
             >
-              <Settings2 size={15} />
-              <span>System Settings</span>
+              <Compass size={15} color="#1e40af" />
+              <span>System Walkthrough</span>
             </button>
+
+            {onLogout && (
+              <button
+                onClick={onLogout}
+                className="logout-link-btn"
+                title="Sign out of COE Admin session"
+              >
+                <LogOut size={14} color="#dc2626" />
+                <span>Logout (Admin)</span>
+              </button>
+            )}
           </div>
         </div>
       </header>

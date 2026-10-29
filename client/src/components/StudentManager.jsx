@@ -240,7 +240,7 @@ export default function StudentManager({ onStudentDataChange }) {
             <span>MongoDB Candidate & Examinee Registry</span>
           </div>
           <p className="registry-subtitle">
-            Collection: <code>students</code> &bull; Total Registered Examinees: <b style={{ color: '#38bdf8' }}>{totalCount || 290}</b>
+            Collection: <code>students</code> &bull; Total Registered Examinees: <b style={{ color: '#1e40af' }}>{totalCount || 355}</b>
           </p>
         </div>
 
@@ -346,17 +346,17 @@ export default function StudentManager({ onStudentDataChange }) {
                 <tr key={s._id || s.id || index}>
                   <td style={{ color: '#64748b', fontSize: '12px' }}>{index + 1}</td>
                   <td className="roll-cell">{s.rollNo}</td>
-                  <td style={{ fontWeight: 600, color: '#f1f5f9' }}>{s.name}</td>
+                  <td className="candidate-name-cell">{s.name}</td>
                   <td>
                     <span className={`dept-badge ${s.department}`}>{s.department}</span>
                   </td>
-                  <td>{s.division}</td>
+                  <td style={{ fontWeight: 500, color: '#334155' }}>{s.division}</td>
                   <td style={{ textAlign: 'right' }}>
                     <div style={{ display: 'inline-flex', gap: '6px' }}>
                       <button
                         onClick={() => handleOpenEdit(s)}
                         className="delete-btn"
-                        style={{ color: '#38bdf8' }}
+                        style={{ color: '#2563eb' }}
                         title="Edit Candidate"
                       >
                         <Edit size={14} />

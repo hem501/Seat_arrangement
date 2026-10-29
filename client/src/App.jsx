@@ -8,8 +8,18 @@ import StudentManager from './components/StudentManager';
 import { Armchair, Printer, Database } from 'lucide-react';
 import { startTour } from './tour';
 import { apiUrl } from './api';
+import Login from './components/Login';
 
 export default function App() {
+  const [isAuthenticated, setIsAuthenticated] = useState(() => {
+    return sessionStorage.getItem('coe_admin_auth') === 'true';
+  });
+
+  const handleLogout = () => {
+    sessionStorage.removeItem('coe_admin_auth');
+    sessionStorage.removeItem('coe_admin_user');
+    setIsAuthenticated(false);
+  };
   const [activeTab, setActiveTab] = useState('PLAN');
   const [examType, setExamType] = useState('End Sem');
 
@@ -110,6 +120,10 @@ export default function App() {
     startTour(setActiveTab);
   };
 
+  if (!isAuthenticated) {
+    return <Login onLoginSuccess={() => setIsAuthenticated(true)} />;
+  }
+
   return (
     <div className="app-container">
       {/* Top University Institutional Header */}
@@ -117,6 +131,7 @@ export default function App() {
         dbStatus={dbStatus}
         onStartTour={handleStartWalkthrough}
         onRefreshMeta={fetchMetadata}
+        onLogout={handleLogout}
       />
 
       {/* Main Navigation Tabs */}
