@@ -201,42 +201,43 @@ export default function BenchView({ allocations, roomGrids, examType, summary, g
             {/* Visual Classroom Arena */}
             {gridMatrix && (
               <div className="classroom-arena">
-                {/* Front Blackboard & Stage */}
-                <div className="blackboard-bar">
-                  <div className="door-indicator left">
-                    <DoorOpen size={13} /> Entrance
-                  </div>
-                  <div className="blackboard-title">
-                    <span className="chalk-bold">BLACKBOARD / INSTRUCTOR STAGE</span>
-                  </div>
-                  <div className="door-indicator right">
-                    <DoorOpen size={13} /> Exit
-                  </div>
-                </div>
-
-                {/* Column Direction Headers */}
-                <div
-                  className="arena-columns-header"
-                  style={{ gridTemplateColumns: `70px repeat(${colsCount}, 1fr)` }}
-                >
-                  <div></div>
-                  {Array.from({ length: colsCount }).map((_, cIdx) => (
-                    <div key={cIdx} className="column-direction-header">
-                      <div className="col-title-row">
-                        <span>Column {cIdx + 1}</span>
-                      </div>
+                <div className="classroom-arena-inner">
+                  {/* Front Blackboard & Stage */}
+                  <div className="blackboard-bar">
+                    <div className="door-indicator left">
+                      <DoorOpen size={13} /> Entrance
                     </div>
-                  ))}
-                </div>
+                    <div className="blackboard-title">
+                      <span className="chalk-bold">BLACKBOARD / INSTRUCTOR STAGE</span>
+                    </div>
+                    <div className="door-indicator right">
+                      <DoorOpen size={13} /> Exit
+                    </div>
+                  </div>
 
-                {/* Desks Matrix */}
-                <div className="arena-grid-rows">
-                  {gridMatrix.map((rowCells, rIdx) => (
-                    <div
-                      key={rIdx}
-                      className="arena-grid-row"
-                      style={{ gridTemplateColumns: `70px repeat(${colsCount}, 1fr)` }}
-                    >
+                  {/* Column Direction Headers */}
+                  <div
+                    className="arena-columns-header"
+                    style={{ gridTemplateColumns: `52px repeat(${colsCount}, minmax(180px, 1fr))` }}
+                  >
+                    <div></div>
+                    {Array.from({ length: colsCount }).map((_, cIdx) => (
+                      <div key={cIdx} className="column-direction-header">
+                        <div className="col-title-row">
+                          <span>Column {cIdx + 1}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Desks Matrix */}
+                  <div className="arena-grid-rows">
+                    {gridMatrix.map((rowCells, rIdx) => (
+                      <div
+                        key={rIdx}
+                        className="arena-grid-row"
+                        style={{ gridTemplateColumns: `52px repeat(${colsCount}, minmax(180px, 1fr))` }}
+                      >
                       {/* Left Row Indicator */}
                       <div className="row-indicator-label">
                         Row {rIdx + 1}
@@ -319,6 +320,7 @@ export default function BenchView({ allocations, roomGrids, examType, summary, g
                       })}
                     </div>
                   ))}
+                  </div>
                 </div>
               </div>
             )}
