@@ -27,17 +27,42 @@ export default function PlanGenerator({
   loading,
   error,
 }) {
-  const [examSession, setExamSession] = useState('MORNING (10:00 AM - 01:00 PM)');
+  const [startTime, setStartTime] = useState('10:00');
+  const [endTime, setEndTime] = useState('13:00');
+  const [examSession, setExamSession] = useState('10:00 AM - 01:00 PM');
   const [examDate, setExamDate] = useState('2026-11-15');
 
+  const formatTime12h = (timeStr) => {
+    if (!timeStr) return '';
+    const parts = timeStr.split(':');
+    if (parts.length < 2) return timeStr;
+    const h = parseInt(parts[0], 10);
+    const m = parts[1];
+    const period = h >= 12 ? 'PM' : 'AM';
+    const h12 = h % 12 || 12;
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${pad(h12)}:${m} ${period}`;
+  };
+
+  const handleStartTimeChange = (val) => {
+    setStartTime(val);
+    setExamSession(`${formatTime12h(val)} - ${formatTime12h(endTime)}`);
+  };
+
+  const handleEndTimeChange = (val) => {
+    setEndTime(val);
+    setExamSession(`${formatTime12h(startTime)} - ${formatTime12h(val)}`);
+  };
+
   const handleAddGroup = () => {
-    const depts = ['CO', 'IT', 'AI', 'ECS'];
+    const depts = ['CO', 'IT', 'AI', 'ECS', 'ME'];
     const nextDept = depts[groups.length % depts.length] || 'CO';
     const defaultSubjects = {
       CO: 'DBMS - Database Management Systems',
       IT: 'WT - Web Technologies',
       AI: 'ML - Machine Learning & Neural Networks',
       ECS: 'CNS - Cryptography & Network Security',
+      ME: 'ROB - Robotics & Mechatronics Systems',
     };
 
     setGroups([
@@ -45,7 +70,7 @@ export default function PlanGenerator({
       {
         department: nextDept,
         division: 'A',
-        subject: defaultSubjects[nextDept] || 'DBMS',
+        subject: defaultSubjects[nextDept] || 'ROB',
       },
     ]);
   };
@@ -134,10 +159,9 @@ export default function PlanGenerator({
       {/* Card Header */}
       <div className="card-title-row">
         <div className="card-title">
-          <Settings size={20} color="#38bdf8" />
+          <Settings size={20} color="#1e40af" />
           <span>Examination Session Parameters</span>
         </div>
-        <span className="badge-official">Official COE Config</span>
       </div>
 
       {error && (
@@ -147,43 +171,58 @@ export default function PlanGenerator({
         </div>
       )}
 
-      {/* 1. Exam Name / Title & Session */}
+      {/* 1. Official Examination Title */}
       <div className="form-group">
         <label className="form-label">
-          <BookOpen size={14} color="#94a3b8" />
+          <BookOpen size={13} color="#94a3b8" />
           <span>Official Examination Title</span>
         </label>
-        <input
-          type="text"
-          className="form-input"
+        <select
+          className="form-select"
           value={examType}
           onChange={(e) => setExamType(e.target.value)}
-          placeholder="e.g. End Semester Examination - Academic Year 2026-27"
-        />
+        >
+          <option value="End Sem">End Sem</option>
+          <option value="IAT-1">IAT-1</option>
+          <option value="IAT-2">IAT-2</option>
+        </select>
       </div>
 
-      {/* Examination Session & Time */}
-      <div className="form-row-2">
-        <div className="form-group">
+      {/* 2. Custom Exam Timing & Examination Date side-by-side */}
+      <div className="timing-date-grid">
+        <div className="form-group" style={{ marginBottom: 0 }}>
           <label className="form-label">
             <Clock size={13} color="#94a3b8" />
-            <span>Exam Timing / Shift</span>
+            <span>Custom Exam Timing</span>
           </label>
-          <select
-            className="form-select"
-            value={examSession}
-            onChange={(e) => setExamSession(e.target.value)}
-          >
-            <option value="MORNING (10:00 AM - 01:00 PM)">Morning Session (10:00 AM - 1:00 PM)</option>
-            <option value="AFTERNOON (02:00 PM - 05:00 PM)">Afternoon Session (2:00 PM - 5:00 PM)</option>
-            <option value="EVENING (05:30 PM - 07:30 PM)">Evening / Remedial (5:30 PM - 7:30 PM)</option>
-          </select>
+          <div className="custom-time-setter-row">
+            <div className="time-picker-item">
+              <span className="time-picker-tag">Start</span>
+              <input
+                type="time"
+                className="form-input time-picker-input"
+                value={startTime}
+                onChange={(e) => handleStartTimeChange(e.target.value)}
+              />
+            </div>
+            <span className="time-separator">&ndash;</span>
+            <div className="time-picker-item">
+              <span className="time-picker-tag">End</span>
+              <input
+                type="time"
+                className="form-input time-picker-input"
+                value={endTime}
+                onChange={(e) => handleEndTimeChange(e.target.value)}
+              />
+            </div>
+          </div>
+          <span className="field-hint">Shift: <b>{examSession}</b></span>
         </div>
 
-        <div className="form-group">
+        <div className="form-group" style={{ marginBottom: 0 }}>
           <label className="form-label">
             <Calendar size={13} color="#94a3b8" />
-            <span>Examination Date</span>
+            <span style={{ whiteSpace: 'nowrap' }}>Examination Date</span>
           </label>
           <input
             type="date"
@@ -194,21 +233,18 @@ export default function PlanGenerator({
         </div>
       </div>
 
-      {/* 2. Participating Branch Groups */}
+      {/* 3. Participating Branch Groups */}
       <div className="section-divider">
         <div className="section-header-row">
           <div>
             <label className="form-label" style={{ marginBottom: 0 }}>
               <Layers size={14} color="#94a3b8" />
-              <span>Interleaved Branch Groups (Dual-Seater Desks)</span>
+              <span>Branch Groups</span>
             </label>
             <span className="section-subtext">
-              Seat 1 & Seat 2 alternate branches to eliminate copying
+              Alternating branch seating
             </span>
           </div>
-          <button type="button" onClick={handleAddGroup} className="btn btn-sm btn-secondary">
-            <Plus size={13} /> Add Branch
-          </button>
         </div>
 
         <div className="groups-list">
@@ -241,6 +277,7 @@ export default function PlanGenerator({
                       <option value="IT">IT - Information Technology</option>
                       <option value="AI">AI - Artificial Intelligence & Data Science</option>
                       <option value="ECS">ECS - Electronics & Computer Science</option>
+                      <option value="ME">ME - Mechatronics Engineering</option>
                     </select>
                   </div>
 
@@ -266,19 +303,6 @@ export default function PlanGenerator({
                       onChange={(e) => handleUpdateGroup(idx, 'subject', e.target.value)}
                     />
                   </div>
-
-                  {groups.length > 1 && (
-                    <div style={{ display: 'flex', alignItems: 'flex-end' }}>
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveGroup(idx)}
-                        className="delete-btn"
-                        title="Remove Branch"
-                      >
-                        <Trash2 size={16} />
-                      </button>
-                    </div>
-                  )}
                 </div>
               </div>
             );
@@ -292,7 +316,7 @@ export default function PlanGenerator({
           <div>
             <label className="form-label" style={{ marginBottom: 0 }}>
               <Building2 size={14} color="#94a3b8" />
-              <span>Assigned Examination Halls / Blocks</span>
+              <span>Examination Halls</span>
             </label>
             <span className="hall-summary-meta">
               Total Capacity: <b>{totalBenches}</b> Benches ({totalSeats} Desks)
@@ -400,8 +424,8 @@ export default function PlanGenerator({
         disabled={loading}
         className="btn btn-primary btn-generate-main"
       >
-        <Sparkles size={18} />
-        <span>{loading ? 'Computing Serpentine Allocation Engine...' : 'Generate Seating Plan'}</span>
+        <Layers size={18} />
+        <span>{loading ? 'Generating Seating Arrangement...' : 'Generate Seating Plan'}</span>
       </button>
     </div>
   );

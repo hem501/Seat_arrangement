@@ -151,7 +151,7 @@ export default function StudentManager({ onStudentDataChange }) {
   };
 
   const handleReseed = async () => {
-    if (!window.confirm('Re-seed all 4 departments from embedded database files into MongoDB?')) return;
+    if (!window.confirm('Re-seed all 5 departments (CO, IT, AI, ECS, ME) from embedded database files into MongoDB?')) return;
     setLoading(true);
     try {
       const res = await fetch(apiUrl('/api/students/seed'), { method: 'POST' });
@@ -428,6 +428,7 @@ export default function StudentManager({ onStudentDataChange }) {
                     <option value="IT">IT (Information Technology)</option>
                     <option value="AI">AI (Artificial Intelligence)</option>
                     <option value="ECS">ECS (Electronics & CS)</option>
+                    <option value="ME">ME (Mechatronics Engineering)</option>
                   </select>
                 </div>
 

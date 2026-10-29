@@ -2,23 +2,39 @@ import React, { useState } from 'react';
 import {
   Search,
   Building2,
-  ArrowDown,
-  ArrowUp,
   LayoutGrid,
-  Compass,
   DoorOpen,
-  ShieldCheck,
   MapPin,
   X,
 } from 'lucide-react';
 
+// Abbreviate subjects to clean short forms (e.g. "DBMS - Database Management Systems" -> "DBMS")
+const getSubjectAbbr = (subject) => {
+  if (!subject) return 'EXAM';
+  const clean = subject.trim();
+  if (clean.includes('-')) {
+    return clean.split('-')[0].trim().toUpperCase();
+  }
+  if (clean.includes(':')) {
+    return clean.split(':')[0].trim().toUpperCase();
+  }
+  if (clean.length <= 6) {
+    return clean.toUpperCase();
+  }
+  const words = clean.split(/\s+/);
+  if (words.length > 1) {
+    return words.map((w) => w[0]).join('').toUpperCase();
+  }
+  return clean.slice(0, 5).toUpperCase();
+};
+
 export default function BenchView({ allocations, roomGrids, examType, summary, groups = [] }) {
-  const [selectedRoom, setSelectedRoom] = useState('ALL');
+  const [selectedRoom, setSelectedRoom] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
-  const [showFlowGuide, setShowFlowGuide] = useState(true);
 
   const roomNames = Object.keys(allocations || {});
-  const activeRooms = selectedRoom === 'ALL' ? roomNames : [selectedRoom];
+  const activeRoom = selectedRoom && roomNames.includes(selectedRoom) ? selectedRoom : roomNames[0] || '';
+  const activeRooms = activeRoom ? [activeRoom] : [];
   const query = searchQuery.trim().toLowerCase();
 
   // Locate candidate across all rooms if search query matches
@@ -81,25 +97,15 @@ export default function BenchView({ allocations, roomGrids, examType, summary, g
       <div className="bench-view-header">
         <div>
           <div className="card-title">
-            <LayoutGrid size={20} color="#38bdf8" />
-            <span>Classroom 2D Serpentine Seating Layout</span>
+            <LayoutGrid size={20} color="#1e40af" />
+            <span>Classroom 2D Seating Layout</span>
           </div>
           <p className="exam-summary-subtitle">
-            {summary} &bull; <b style={{ color: '#e2e8f0' }}>{examType}</b>
+            {summary} &bull; <b style={{ color: '#0f172a' }}>{examType}</b>
           </p>
         </div>
 
         <div className="bench-controls-row">
-          {/* Flow Guide Toggle */}
-          <button
-            onClick={() => setShowFlowGuide(!showFlowGuide)}
-            className={`btn btn-sm ${showFlowGuide ? 'btn-primary' : 'btn-secondary'}`}
-            title="Toggle Serpentine Traversal direction badges on each desk"
-          >
-            <Compass size={14} />
-            <span>Traversal Flow: {showFlowGuide ? 'Visible' : 'Hidden'}</span>
-          </button>
-
           {/* Real-time Search with Bench Highlighting */}
           <div className="search-input-wrapper">
             <Search size={15} color="#94a3b8" className="search-icon" />
@@ -138,7 +144,7 @@ export default function BenchView({ allocations, roomGrids, examType, summary, g
               </span>
             </div>
           </div>
-          {selectedRoom !== 'ALL' && selectedRoom !== foundCandidate.room && (
+          {activeRoom !== foundCandidate.room && (
             <button
               onClick={() => setSelectedRoom(foundCandidate.room)}
               className="btn btn-sm btn-success"
@@ -151,21 +157,15 @@ export default function BenchView({ allocations, roomGrids, examType, summary, g
 
       {/* Classroom Filter Tabs */}
       <div className="room-tabs-bar">
-        <button
-          onClick={() => setSelectedRoom('ALL')}
-          className={`room-pill-tab ${selectedRoom === 'ALL' ? 'active' : ''}`}
-        >
-          All Examination Halls ({roomNames.length})
-        </button>
         {roomNames.map((r) => {
           const count = allocations[r]?.length || 0;
           return (
             <button
               key={r}
               onClick={() => setSelectedRoom(r)}
-              className={`room-pill-tab ${selectedRoom === r ? 'active' : ''}`}
+              className={`room-pill-tab ${activeRoom === r ? 'active' : ''}`}
             >
-              <Building2 size={13} />
+              <Building2 size={14} />
               <span>{r} ({count} Benches)</span>
             </button>
           );
@@ -190,19 +190,10 @@ export default function BenchView({ allocations, roomGrids, examType, summary, g
             {/* Hall Header Bar */}
             <div className="classroom-header-bar">
               <div className="hall-name-group">
-                <Building2 size={18} color="#38bdf8" />
+                <Building2 size={18} color="#1e40af" />
                 <span className="hall-name-text">{roomName}</span>
                 <span className="hall-meta-pill">
                   {rowsCount} Rows &times; {colsCount} Columns &bull; {benches.length} Benches &bull; {totalStudentsInRoom} Candidates
-                </span>
-              </div>
-
-              <div className="traversal-legend-pills">
-                <span className="legend-col-pill odd">
-                  <ArrowDown size={13} /> Col 1 & 3 (Front &rarr; Back)
-                </span>
-                <span className="legend-col-pill even">
-                  <ArrowUp size={13} /> Col 2 (Back &rarr; Front)
                 </span>
               </div>
             </div>
@@ -210,19 +201,16 @@ export default function BenchView({ allocations, roomGrids, examType, summary, g
             {/* Visual Classroom Arena */}
             {gridMatrix && (
               <div className="classroom-arena">
-                {/* Front Blackboard & Teacher's Desk */}
+                {/* Front Blackboard & Stage */}
                 <div className="blackboard-bar">
                   <div className="door-indicator left">
-                    <DoorOpen size={14} /> Main Entrance
+                    <DoorOpen size={13} /> Entrance
                   </div>
                   <div className="blackboard-title">
-                    <span className="chalk-bold">▲ FRONT OF EXAMINATION HALL ▲</span>
-                    <span className="chalk-sub">
-                      Invigilator's Podium &bull; Question Paper & Answer Booklet Control Point
-                    </span>
+                    <span className="chalk-bold">BLACKBOARD / INSTRUCTOR STAGE</span>
                   </div>
                   <div className="door-indicator right">
-                    <DoorOpen size={14} /> Exit Door
+                    <DoorOpen size={13} /> Exit
                   </div>
                 </div>
 
@@ -232,22 +220,13 @@ export default function BenchView({ allocations, roomGrids, examType, summary, g
                   style={{ gridTemplateColumns: `70px repeat(${colsCount}, 1fr)` }}
                 >
                   <div></div>
-                  {Array.from({ length: colsCount }).map((_, cIdx) => {
-                    const isEven = cIdx % 2 === 0;
-                    return (
-                      <div key={cIdx} className={`column-direction-header ${isEven ? 'even-col' : 'odd-col'}`}>
-                        <div className="col-title-row">
-                          <span>Column {cIdx + 1}</span>
-                          {isEven ? <ArrowDown size={14} color="#38bdf8" /> : <ArrowUp size={14} color="#34d399" />}
-                        </div>
-                        {showFlowGuide && (
-                          <span className="col-subflow">
-                            {isEven ? 'Traversal: Downwards ↓' : 'Traversal: Upwards ↑'}
-                          </span>
-                        )}
+                  {Array.from({ length: colsCount }).map((_, cIdx) => (
+                    <div key={cIdx} className="column-direction-header">
+                      <div className="col-title-row">
+                        <span>Column {cIdx + 1}</span>
                       </div>
-                    );
-                  })}
+                    </div>
+                  ))}
                 </div>
 
                 {/* Desks Matrix */}
@@ -288,11 +267,6 @@ export default function BenchView({ allocations, roomGrids, examType, summary, g
                             (s2.name && s2.name.toLowerCase().includes(query)));
                         const isHighlighted = matchS1 || matchS2;
 
-                        const isEvenCol = cIdx % 2 === 0;
-                        let flowDir = isEvenCol ? '↓ Down' : '↑ Up';
-                        if (rIdx === rowsCount - 1 && cIdx === 0) flowDir = '↷ Turn to Col 2';
-                        if (rIdx === 0 && cIdx === 1) flowDir = '↷ Turn to Col 3';
-
                         return (
                           <div
                             key={cIdx}
@@ -300,16 +274,8 @@ export default function BenchView({ allocations, roomGrids, examType, summary, g
                           >
                             {/* Desk Top Bar */}
                             <div className="desk-tag-bar">
-                              <span className="desk-bench-id">
-                                Desk #{bench.benchNo}
-                                {showFlowGuide && <span className="desk-flow-indicator">({flowDir})</span>}
-                              </span>
-                              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                                <span className="anti-cheat-icon" title="Interleaved Dual-Branch Isolation">
-                                  <ShieldCheck size={11} color="#10b981" />
-                                </span>
-                                <span className="desk-grid-coords">R{bench.row}:C{bench.col}</span>
-                              </div>
+                              <span className="desk-bench-id">Desk #{bench.benchNo}</span>
+                              <span className="desk-grid-coords">R{bench.row}:C{bench.col}</span>
                             </div>
 
                             {/* 2-Seat Bench Split */}
@@ -318,9 +284,8 @@ export default function BenchView({ allocations, roomGrids, examType, summary, g
                               <div className={`seat-half seat-1 ${matchS1 ? 'match' : ''}`}>
                                 {s1 ? (
                                   <>
-                                    <div className="seat-badge-pill pill-s1">
-                                      <span>{s1.department || 'CO'}</span>
-                                      {s1.subject && <span className="sub-tag">{s1.subject}</span>}
+                                    <div className="seat-badge-abbr s1">
+                                      {getSubjectAbbr(s1.subject)} ({s1.department || 'CO'})
                                     </div>
                                     <span className="seat-roll-text">{s1.rollNo}</span>
                                     <span className="seat-name-text" title={s1.name}>
@@ -336,10 +301,8 @@ export default function BenchView({ allocations, roomGrids, examType, summary, g
                               <div className={`seat-half seat-2 ${matchS2 ? 'match' : ''}`}>
                                 {s2 ? (
                                   <>
-                                    <div className={`seat-badge-pill ${s2.isFiller ? 'pill-filler' : 'pill-s2'}`}>
-                                      <span>{s2.department || 'IT'}</span>
-                                      {s2.isFiller && <span className="filler-tag">Saver</span>}
-                                      {s2.subject && <span className="sub-tag">{s2.subject}</span>}
+                                    <div className="seat-badge-abbr s2">
+                                      {getSubjectAbbr(s2.subject)} ({s2.department || 'IT'})
                                     </div>
                                     <span className="seat-roll-text">{s2.rollNo}</span>
                                     <span className="seat-name-text" title={s2.name}>

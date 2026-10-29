@@ -11,7 +11,7 @@ import { apiUrl } from './api';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('PLAN');
-  const [examType, setExamType] = useState('End Semester Examination - Academic Year 2026-27');
+  const [examType, setExamType] = useState('End Sem');
 
   const [groups, setGroups] = useState([
     { department: 'CO', division: 'A', subject: 'DBMS - Database Management Systems' },
@@ -127,7 +127,7 @@ export default function App() {
           onClick={() => setActiveTab('PLAN')}
         >
           <Armchair size={17} />
-          <span>Serpentine Seating Plan</span>
+          <span>Seating Plan & Layout</span>
         </button>
 
         <button
@@ -136,7 +136,7 @@ export default function App() {
           onClick={() => setActiveTab('PRINT')}
         >
           <Printer size={17} />
-          <span>Official Examination Documentation ({Object.keys(result?.allocations || {}).length} Halls)</span>
+          <span>Examination Documentation & Notices</span>
         </button>
 
         <button
@@ -145,7 +145,7 @@ export default function App() {
           onClick={() => setActiveTab('STUDENTS')}
         >
           <Database size={17} />
-          <span>Candidate Database ({dbStatus?.studentCount || 290} in MongoDB)</span>
+          <span>Candidate Master Database</span>
         </button>
       </nav>
 

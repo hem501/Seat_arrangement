@@ -21,29 +21,19 @@ export function startTour(setActiveTab) {
         {
           element: '#tour-brand',
           popover: {
-            title: '🎓 VPPCOE Exam Seating Portal',
+            title: 'VPPCOE Exam Seating Portal',
             description:
-              'Welcome! This system automates university exam seating using dual-branch interleaving (CE & IT side-by-side) and serpentine column traversal powered by Spring Boot & MongoDB Atlas.',
+              'Welcome! This system automates university exam seating using dual-branch interleaving and serpentine column traversal.',
             side: 'bottom',
             align: 'start',
           },
         },
         {
-          element: '#tour-mongo-badge',
-          popover: {
-            title: '🍃 Live MongoDB Atlas Database',
-            description:
-              'Shows real-time connection status with MongoDB Atlas. All 290 students across 4 departments (CO, IT, AI, ECS) are synchronized dynamically.',
-            side: 'bottom',
-            align: 'end',
-          },
-        },
-        {
           element: '#tour-nav-tabs',
           popover: {
-            title: '📑 Application Navigation Tabs',
+            title: 'Application Navigation Tabs',
             description:
-              'Quickly navigate between: <b>1. Serpentine Seating Plan</b>, <b>2. Official Print Layout</b> (VPPCOE exam sheets), and <b>3. Student Database</b> (MongoDB Explorer).',
+              'Quickly navigate between: <b>1. Seating Plan & Layout</b>, <b>2. Examination Documentation</b>, and <b>3. Candidate Master Database</b>.',
             side: 'bottom',
             align: 'center',
           },
@@ -51,9 +41,9 @@ export function startTour(setActiveTab) {
         {
           element: '#tour-analytics-bar',
           popover: {
-            title: '📊 Real-Time Analytics & Space-Saver',
+            title: 'Examination Summary',
             description:
-              'Monitors eligible students, allocated seats, benches used, and classroom utilization. Highlights any dynamic branch substitution when one branch finishes earlier!',
+              'Monitors registered examinees, allocated seats, and benches across examination blocks.',
             side: 'bottom',
             align: 'center',
           },
