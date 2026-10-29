@@ -4,7 +4,6 @@ import {
   FileText,
   ClipboardList,
   Grid,
-  Tag,
   Building2,
   CheckCircle2,
 } from 'lucide-react';
@@ -78,9 +77,9 @@ export default function PrintView({ allocations, roomGrids, examType, summary })
         <div className="print-controls-title-group">
           <FileText size={24} color="#1e40af" />
           <div>
-            <h3 className="print-controls-title">Official Examination Cell Documentation Center</h3>
+            <h3 className="print-controls-title">Print & Documentation Center</h3>
             <p className="print-controls-sub">
-              Standard University of Mumbai & VPPCOE examination documentation formats with authentic college headers.
+              Official attendance rosters & door seating charts.
             </p>
           </div>
         </div>
@@ -103,14 +102,6 @@ export default function PrintView({ allocations, roomGrids, examType, summary })
             >
               <Grid size={14} />
               <span>Door Seating Chart</span>
-            </button>
-            <button
-              type="button"
-              className={`doc-pill ${printDocType === 'DESK_SLIPS' ? 'active' : ''}`}
-              onClick={() => setPrintDocType('DESK_SLIPS')}
-            >
-              <Tag size={14} />
-              <span>Desk Slips / Stickers</span>
             </button>
           </div>
 
@@ -449,55 +440,7 @@ export default function PrintView({ allocations, roomGrids, examType, summary })
                   </div>
                 )}
 
-                {/* FORMAT 3: DESK SLIPS / STICKERS */}
-                {printDocType === 'DESK_SLIPS' && (
-                  <div className="print-desk-slips-container">
-                    <h4 className="roster-title">
-                      INDIVIDUAL BENCH IDENTIFICATION SLIPS (PRINT &bull; CUT &bull; AFFIX ON DESKS)
-                    </h4>
-                    <div className="desk-slips-grid">
-                      {benches.map((b) => {
-                        if (!b.student1 && !b.student2) return null;
-                        return (
-                          <div key={b.benchNo} className="desk-slip-item">
-                            <div className="slip-header">
-                              <span className="slip-hall">{roomName}</span>
-                              <span className="slip-desk-no">DESK #{b.benchNo}</span>
-                              <span className="slip-pos">R{b.row}:C{b.col}</span>
-                            </div>
-                            <div className="slip-body">
-                              <div className="slip-seat">
-                                <span className="slip-seat-tag">SEAT 1 (LEFT)</span>
-                                {b.student1 ? (
-                                  <>
-                                    <b className="slip-roll">{b.student1.rollNo}</b>
-                                    <span className="slip-name">{b.student1.name}</span>
-                                    <span className="slip-dept">[{b.student1.department}]</span>
-                                  </>
-                                ) : (
-                                  <span className="slip-vacant">Vacant</span>
-                                )}
-                              </div>
-                              <div className="slip-divider"></div>
-                              <div className="slip-seat">
-                                <span className="slip-seat-tag">SEAT 2 (RIGHT)</span>
-                                {b.student2 ? (
-                                  <>
-                                    <b className="slip-roll">{b.student2.rollNo}</b>
-                                    <span className="slip-name">{b.student2.name}</span>
-                                    <span className="slip-dept">[{b.student2.department}]</span>
-                                  </>
-                                ) : (
-                                  <span className="slip-vacant">Vacant</span>
-                                )}
-                              </div>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
+
 
                 {/* Official Supervisor Signatures & Statutory Verification Footer */}
                 <div className="official-signatures-footer">

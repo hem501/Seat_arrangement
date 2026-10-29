@@ -33,7 +33,7 @@ export default function Header({ dbStatus, onStartTour, onRefreshMeta, onLogout 
               </div>
               <h1 className="brand-title">Automated Exam Seating Arrangement Portal</h1>
               <p className="brand-subtitle">
-                Office of the Controller of Examinations &bull; Seating Management System
+                Examination Cell &bull; Seating Portal
               </p>
             </div>
           </div>

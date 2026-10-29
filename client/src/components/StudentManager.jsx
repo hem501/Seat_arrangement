@@ -346,7 +346,17 @@ export default function StudentManager({ onStudentDataChange }) {
                 <tr key={s._id || s.id || index}>
                   <td style={{ color: '#64748b', fontSize: '12px' }}>{index + 1}</td>
                   <td className="roll-cell">{s.rollNo}</td>
-                  <td className="candidate-name-cell">{s.name}</td>
+                  <td
+                    className="candidate-name-cell"
+                    style={{
+                      color: '#0f172a',
+                      fontWeight: 700,
+                      fontSize: '14px',
+                      letterSpacing: '0.2px',
+                    }}
+                  >
+                    {s.name}
+                  </td>
                   <td>
                     <span className={`dept-badge ${s.department}`}>{s.department}</span>
                   </td>

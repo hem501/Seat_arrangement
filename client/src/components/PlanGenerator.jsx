@@ -450,6 +450,16 @@ export default function PlanGenerator({
 
             return (
               <div key={idx} className="room-config-card">
+                {rooms.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => handleRemoveRoom(idx)}
+                    className="room-delete-btn-corner"
+                    title="Remove Hall"
+                  >
+                    <Trash2 size={15} />
+                  </button>
+                )}
                 <div className="room-card-header">
                   <input
                     type="text"
@@ -461,16 +471,6 @@ export default function PlanGenerator({
                   <div className="room-cap-badge">
                     <span>{cap} Benches ({cap * 2} Seats)</span>
                   </div>
-                  {rooms.length > 1 && (
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveRoom(idx)}
-                      className="delete-btn-sm"
-                      title="Remove Hall"
-                    >
-                      <Trash2 size={14} />
-                    </button>
-                  )}
                 </div>
 
                 <div className="room-dim-row">
