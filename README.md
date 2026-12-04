@@ -29,7 +29,7 @@ An automated, intelligent Exam Seating Arrangement & Student Management System p
 - **Interactive Visual Classroom Grid**: Sleek 2-seater desk workstations showing Roll Numbers, Names, Department Badges, and Subjects.
 - **Real-Time Search & Bench Highlighting**: Instantly highlight any student's allocated seat by typing their roll number or name.
 - **Analytics & Room Utilization Bar**: Live statistics on eligible students, allocated seats, benches used, and capacity utilization.
-- **Official College Print & PDF Layout**: Formatted according to VPPCOE examination standards with college header, attendance check columns, supervisor signature blocks, and automatic page breaks per room.
+- **Official College Print & PDF Layout**: Formatted according to VPPCOE examination standards with college header, attendance check columns, supervisor signature blocks, and automatic pages breaks per room.
 - **Student Database Explorer**: Dedicated tab to view, search, and manage students directly in MongoDB.
 
 ---
